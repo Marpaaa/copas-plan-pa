@@ -3,166 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Copas Plan PA — Salin Reminder</title>
+<title>Copas Plan PA</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-  :root{
-    --navy:#0b2a4a; --teal:#0e9f8a; --teal-dark:#0b7c6b; --sky:#e8f4f8;
-    --bg:#f2f6f9; --card:#ffffff; --ink:#16324a; --muted:#6b8296;
-    --line:#dce7ee; --amber:#f5a623; --red:#e05252; --green:#1d9d74;
-    --radius:16px; --shadow:0 6px 24px rgba(11,42,74,.08);
-  }
+  :root{--ink:#1c2b39;--muted:#7a8b99;--line:#e4ebf0;--teal:#0e9f8a;--teal-dark:#0b7c6b;--navy:#14344f;--red:#d9534f;--bg:#f7fafb}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:linear-gradient(120deg,var(--navy) 0%,#0d4a6e 55%,var(--teal-dark) 130%);color:#fff;padding:26px 28px 22px}
-  header h1{margin:0;font-size:26px;letter-spacing:.2px}
-  header p{margin:6px 0 0;opacity:.85;font-size:14px;max-width:760px;line-height:1.5}
-  .wrap{max-width:1320px;margin:0 auto;padding:20px 22px 48px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-34px 0 18px}
-  .stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;border-top:4px solid var(--teal)}
-  .stat:nth-child(2){border-top-color:#2f7fc4}.stat:nth-child(3){border-top-color:var(--amber)}.stat:nth-child(4){border-top-color:#7b5cd6}
-  .stat .num{font-size:28px;font-weight:700;line-height:1}
-  .stat .lbl{margin-top:6px;font-size:13px;color:var(--muted)}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
-  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
-  .card h2{margin:0 0 4px;font-size:17px}
-  .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-  .btn{border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--sky);color:var(--navy);transition:.15s}
-  .btn:hover{filter:brightness(.96)}
-  .btn.primary{background:var(--teal);color:#fff}
-  .btn.primary:hover{background:var(--teal-dark)}
-  .btn.navy{background:var(--navy);color:#fff}
-  .btn.danger{background:#fdecec;color:var(--red)}
-  .btn.small{padding:7px 12px;font-size:13px;border-radius:8px}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .drop{border:2px dashed #b9d2de;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:14px;background:#fbfdfe;transition:.15s}
-  .drop.over{border-color:var(--teal);background:#eafaf6;color:var(--teal-dark)}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+  .wrap{max-width:920px;margin:0 auto;padding:36px 20px 60px}
+  h1{margin:0;font-size:28px;letter-spacing:-.3px}
+  .lede{color:var(--muted);margin:6px 0 0}
+  .summary{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+  .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13.5px;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px}
+  .step{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
+  .step h2{margin:0;font-size:18px}
+  .step p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .drop{border:2px dashed #c3d5df;border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;background:#fbfdfe}
+  .drop:hover,.drop.over{border-color:var(--teal);color:var(--teal-dark);background:#f0faf7}
   .drop b{color:var(--navy)}
-  .filters{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px;margin:14px 0}
-  input[type=text],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
-  input:focus,select:focus,textarea:focus{outline:2px solid rgba(14,159,138,.35);border-color:var(--teal)}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;padding:10px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
-  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-  tr:hover td{background:#f7fbfd}
-  tr.planned td{opacity:.62}
-  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
-  .badge.kp{background:var(--sky);color:#0d4a6e}
-  .badge.prio{background:#fff3da;color:#9a6a00}
-  .badge.done{background:#e4f6ee;color:var(--green)}
-  .badge.wait{background:#eef2f5;color:var(--muted)}
-  .addr{color:var(--muted);font-size:12.5px;max-width:300px}
-  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:13px;color:var(--muted)}
-  .empty{padding:38px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
-  .batch{position:sticky;top:18px}
-  .batch-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
-  .batch-item{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-bottom:1px solid var(--line);font-size:13px}
+  details{margin-top:14px}
+  summary{cursor:pointer;color:var(--muted);font-size:14px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:#c3d5df;background:#f7fafb}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn.primary:hover{background:var(--teal-dark)}
+  .btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.danger{color:var(--red)}
+  .btn.small{padding:7px 12px;font-size:13px}
+  .btn.big{width:100%;padding:14px;font-size:15.5px;border-radius:12px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:6px}
+  input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(14,159,138,.3);border-color:var(--teal)}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line)}
+  td{padding:11px 8px;border-bottom:1px solid #eef3f6;vertical-align:top}
+  tr.planned td{opacity:.55}
+  .addr{color:var(--muted);font-size:13px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef4f7;color:var(--navy);white-space:nowrap}
+  .tag.prio{background:#fff3da;color:#9a6a00}
+  .tag.done{background:#e4f6ee;color:#178a5f}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;font-size:13.5px;color:var(--muted)}
+  .empty{padding:30px 14px;text-align:center;color:var(--muted)}
+  .batch-item{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #eef3f6}
   .batch-item:last-child{border-bottom:0}
-  .batch-item .x{margin-left:auto;border:0;background:#fdecec;color:var(--red);width:24px;height:24px;border-radius:7px;cursor:pointer;font-weight:700;flex:none}
-  .officer-box{margin-top:14px}
-  .officer-box label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
-  .officer-box textarea{min-height:74px;resize:vertical}
-  .dist{margin-top:10px;display:grid;gap:8px}
-  .dist-row{display:flex;align-items:center;gap:8px;background:#f7fbfd;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13.5px}
-  .dist-row b{margin-left:auto}
-  .actions{display:grid;gap:9px;margin-top:14px}
-  .actions .btn{width:100%;padding:12px}
-  .checkline{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
-  .tabs{display:flex;gap:8px;margin-bottom:16px}
-  .tab{border:0;background:#e3edf3;color:var(--navy);padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
-  .tab.active{background:var(--navy);color:#fff}
-  .hist-item{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;font-size:13.5px}
-  .hist-item .meta{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.55}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:90vw;text-align:center}
+  .batch-item .x{margin-left:auto;flex:none;border:0;background:#fdecec;color:var(--red);width:26px;height:26px;border-radius:8px;cursor:pointer;font-weight:700}
+  label.lbl{font-size:14px;font-weight:600;display:block;margin:18px 0 6px}
+  .hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+  #officers{min-height:70px;resize:vertical}
+  .dist{display:grid;gap:8px;margin-top:12px}
+  .dist-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .dist-row b{margin-left:auto;color:var(--muted);font-weight:600}
+  .actions{display:grid;gap:10px;margin-top:18px}
+  .checkline{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13.5px;margin-top:14px;cursor:pointer}
+  .checkline input{margin-top:3px}
+  .tabs{display:flex;gap:8px;margin:0 0 18px}
+  .tab{border:1px solid var(--line);background:#fff;color:var(--muted);padding:8px 18px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
+  .tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .hist-item{border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:10px}
+  .hist-item .meta{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.6;word-break:break-word}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  dialog{border:0;border-radius:16px;padding:0;width:min(620px,92vw);box-shadow:0 24px 60px rgba(0,0,0,.3)}
-  dialog::backdrop{background:rgba(11,42,74,.45)}
+  dialog{border:0;border-radius:16px;padding:0;width:min(600px,92vw)}
+  dialog::backdrop{background:rgba(20,52,79,.4)}
   .dlg-head{display:flex;align-items:center;padding:16px 20px 0}
   .dlg-head h3{margin:0;font-size:16px}
-  .dlg-head button{margin-left:auto;border:0;background:#eef2f5;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px}
+  .dlg-head button{margin-left:auto;border:0;background:#eef2f5;width:30px;height:30px;border-radius:8px;cursor:pointer}
   .dlg-body{padding:14px 20px 20px}
-  .dlg-body textarea{min-height:320px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.55}
-  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 20px 30px;line-height:1.6}
-  @media(max-width:980px){
-    .layout{grid-template-columns:1fr}
-    .batch{position:static}
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .filters{grid-template-columns:1fr 1fr}
-    .table-scroll{overflow-x:auto}
-  }
+  .dlg-body textarea{min-height:300px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.55}
+  footer{color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+  @media(max-width:640px){.filters{grid-template-columns:1fr}.table-scroll{overflow-x:auto}section{padding:18px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Copas Plan PA</h1>
-  <p>Aplikasi ringkas khusus bikin plan PA: upload data, centang PA yang mau di-plan, salin format WhatsApp, kirim ke petugas. Data tersimpan di browser ini saja — tidak ada server, tidak ada biaya.</p>
-</header>
-
 <div class="wrap">
-  <div class="stats">
-    <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">Total PA</div></div>
-    <div class="stat"><div class="num" id="stWait">0</div><div class="lbl">Belum di-plan</div></div>
-    <div class="stat"><div class="num" id="stDone">0</div><div class="lbl">Sudah di-plan</div></div>
-    <div class="stat"><div class="num" id="stBatch">0</div><div class="lbl">Di batch sekarang</div></div>
+  <h1>Copas Plan PA</h1>
+  <p class="lede">Bikin plan PA, salin, tempel ke WhatsApp. Tiga langkah, selesai.</p>
+
+  <div class="summary">
+    <span class="pill">Total PA <b id="stTotal">0</b></span>
+    <span class="pill">Belum di-plan <b id="stWait">0</b></span>
+    <span class="pill">Sudah di-plan <b id="stDone">0</b></span>
+    <span class="pill">Di batch <b id="stBatch">0</b></span>
   </div>
 
   <div class="tabs">
-    <button class="tab active" id="tabData">Data PA</button>
+    <button class="tab active" id="tabData">Buat Plan</button>
     <button class="tab" id="tabHist">Riwayat Plan</button>
   </div>
 
-  <div class="layout" id="viewData">
-    <section class="card">
-      <h2>Data PA</h2>
-      <p class="sub">Upload file Excel/CSV dengan kolom yang sama seperti template IDMS (NO PA, ID PELANGGAN, NAMA PELANGGAN, ID PLN, TELEPON, ALAMAT, WILAYAH, KP, TANGGAL PA, CATATAN, LATITUDE, LONGITUDE, KATEGORI PA, STATUS). No PA yang sama akan diperbarui, tidak dobel.</p>
-
-      <div class="drop" id="drop">
-        Tarik file Excel/CSV ke sini, atau <b>klik untuk memilih file</b>
+  <div id="viewData">
+    <section>
+      <div class="step"><div class="n">1</div><div>
+        <h2>Upload data PA</h2>
+        <p>File Excel/CSV dengan kolom template IDMS. Data hanya tersimpan di browser ini.</p>
+      </div></div>
+      <div class="drop" id="drop">Tarik file ke sini, atau <b>klik untuk memilih file</b>
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
       </div>
+      <details>
+        <summary>Pilihan lain</summary>
+        <div class="toolbar">
+          <button class="btn small" id="btnTemplate">Unduh Template CSV</button>
+          <button class="btn small" id="btnSample">Isi Data Contoh</button>
+          <button class="btn small" id="btnExport">Cadangkan Data</button>
+          <button class="btn small" id="btnImport">Pulihkan Cadangan</button>
+          <input type="file" id="importInput" accept=".json" hidden>
+          <button class="btn small danger" id="btnWipe">Hapus Semua Data</button>
+        </div>
+      </details>
+    </section>
 
-      <div class="toolbar" style="margin-top:12px">
-        <button class="btn small" id="btnTemplate">Unduh Template CSV</button>
-        <button class="btn small" id="btnSample">Isi Data Contoh</button>
-        <button class="btn small" id="btnExport">Cadangkan Data (JSON)</button>
-        <button class="btn small" id="btnImport">Pulihkan Cadangan</button>
-        <input type="file" id="importInput" accept=".json" hidden>
-        <button class="btn small danger" id="btnWipe">Hapus Semua Data</button>
-      </div>
-
+    <section>
+      <div class="step"><div class="n">2</div><div>
+        <h2>Pilih PA yang mau di-plan</h2>
+        <p>Centang PA-nya, nanti terkumpul di langkah 3.</p>
+      </div></div>
       <div class="filters">
-        <input type="search" id="fSearch" placeholder="Cari No PA, nama, ID pelanggan, alamat…">
+        <input type="search" id="fSearch" placeholder="Cari No PA, nama, alamat…">
         <select id="fKp"><option value="">Semua KP</option></select>
         <select id="fStatus">
-          <option value="">Semua status plan</option>
+          <option value="">Semua status</option>
           <option value="wait">Belum di-plan</option>
           <option value="done">Sudah di-plan</option>
         </select>
-        <select id="fKategori">
-          <option value="">Semua kategori</option>
-          <option value="Prioritas">Prioritas</option>
-          <option value="All">All</option>
-        </select>
       </div>
-
+      <select id="fKategori" hidden>
+        <option value="">Semua kategori</option>
+        <option value="Prioritas">Prioritas</option>
+        <option value="All">All</option>
+      </select>
       <div class="toolbar">
         <button class="btn small" id="btnSelectPage">Centang Halaman Ini</button>
         <button class="btn small" id="btnSelectAll">Centang Semua Hasil Filter</button>
-        <button class="btn small" id="btnClearSel">Kosongkan Batch</button>
-        <span id="selInfo" style="font-size:13px;color:var(--muted)"></span>
+        <button class="btn small" id="btnClearSel">Kosongkan Pilihan</button>
+        <span id="selInfo" class="hint" style="margin:0"></span>
       </div>
-
       <div class="table-scroll">
         <table>
-          <thead><tr>
-            <th style="width:34px"></th><th>No PA</th><th>Pelanggan</th><th>KP</th><th>Kategori</th><th>Status Plan</th>
-          </tr></thead>
+          <thead><tr><th style="width:34px"></th><th>PA</th><th>Pelanggan</th><th>KP</th><th>Status</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
-        <div class="empty" id="emptyState">Belum ada data PA.<br>Upload file Excel/CSV di atas, atau klik <b>Isi Data Contoh</b> buat coba-coba dulu.</div>
+        <div class="empty" id="emptyState">Belum ada data PA.<br>Upload file di langkah 1, atau buka “Pilihan lain” lalu klik Isi Data Contoh.</div>
       </div>
-
       <div class="pager">
         <button class="btn small" id="btnPrev">‹ Sebelumnya</button>
         <span id="pageInfo"></span>
@@ -170,48 +156,53 @@
       </div>
     </section>
 
-    <aside class="card batch">
-      <h2>Batch Plan</h2>
-      <p class="sub">PA yang dicentang masuk ke sini. Salin formatnya persis seperti reminder IDMS, tinggal tempel ke WhatsApp.</p>
-      <div class="batch-list" id="batchList"></div>
-      <div class="empty" id="batchEmpty" style="padding:18px 10px">Batch masih kosong.<br>Centang PA di tabel sebelah.</div>
+    <section>
+      <div class="step"><div class="n">3</div><div>
+        <h2>Salin dan kirim ke WhatsApp</h2>
+        <p>Formatnya persis reminder IDMS, tinggal tempel.</p>
+      </div></div>
+      <div id="batchList"></div>
+      <div class="empty" id="batchEmpty">Belum ada PA dipilih.<br>Centang dulu PA-nya di langkah 2.</div>
 
-      <div class="officer-box">
-        <label for="officers">Nama petugas (satu nama per baris, opsional)</label>
-        <textarea id="officers" placeholder="Contoh:&#10;Petugas Satu&#10;Petugas Dua"></textarea>
-        <p class="sub" style="margin:6px 0 0">Kalau diisi, PA di batch dibagi rata bergiliran dan bisa disalin per petugas.</p>
-        <div class="dist" id="dist"></div>
-      </div>
+      <label class="lbl" for="officers">Nama petugas <span style="color:var(--muted);font-weight:400">(opsional, satu nama per baris)</span></label>
+      <textarea id="officers" placeholder="Petugas Satu&#10;Petugas Dua"></textarea>
+      <p class="hint">Kalau diisi, PA dibagi rata bergiliran dan bisa disalin per petugas.</p>
+      <div class="dist" id="dist"></div>
 
       <div class="actions">
-        <button class="btn primary" id="btnCopyAll">Salin Semua PA di Batch</button>
-        <button class="btn navy" id="btnPreview">Lihat Pratinjau Teks</button>
-        <button class="btn" id="btnMark">Tandai Sudah Di-plan &amp; Simpan Riwayat</button>
+        <button class="btn primary big" id="btnCopyAll">Salin Semua PA di Batch</button>
+        <button class="btn big" id="btnPreview">Lihat Pratinjau Teks</button>
+        <button class="btn big" id="btnMark">Tandai Sudah Di-plan Saja</button>
       </div>
       <label class="checkline"><input type="checkbox" id="chkAutoMark" checked>
-        <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat (biar tidak ke-plan dobel).</span></label>
-    </aside>
+        <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat, biar tidak ke-plan dobel.</span></label>
+    </section>
   </div>
 
-  <section class="card" id="viewHist" hidden>
-    <h2>Riwayat Plan</h2>
-    <p class="sub">Catatan plan yang sudah disalin/ditandai. Menghapus riwayat tidak mengubah tanda sudah di-plan pada PA; pakai tombol reset kalau tandanya mau dikembalikan.</p>
-    <div class="toolbar">
-      <button class="btn small" id="btnResetMarks">Reset Semua Tanda Sudah Di-plan</button>
-      <button class="btn small danger" id="btnClearHist">Hapus Semua Riwayat</button>
-    </div>
+  <section id="viewHist" hidden>
+    <div class="step"><div class="n">↺</div><div>
+      <h2>Riwayat Plan</h2>
+      <p>Plan yang sudah pernah disalin/ditandai.</p>
+    </div></div>
     <div id="histList"></div>
     <div class="empty" id="histEmpty">Belum ada riwayat plan.</div>
+    <details>
+      <summary>Pilihan lain</summary>
+      <div class="toolbar">
+        <button class="btn small" id="btnResetMarks">Reset Tanda Sudah Di-plan</button>
+        <button class="btn small danger" id="btnClearHist">Hapus Semua Riwayat</button>
+      </div>
+    </details>
   </section>
-</div>
 
-<footer>Copas Plan PA — versi percobaan tanpa hosting. Data hanya tersimpan di browser perangkat ini (localStorage), jadi cadangkan berkala lewat tombol Cadangkan Data.</footer>
+  <footer>Data hanya tersimpan di browser perangkat ini. Cadangkan berkala lewat “Pilihan lain” di langkah 1.</footer>
+</div>
 
 <dialog id="dlgPreview">
   <div class="dlg-head"><h3>Pratinjau Teks WhatsApp</h3><button id="dlgClose">✕</button></div>
   <div class="dlg-body">
     <textarea id="previewText" readonly></textarea>
-    <div class="actions"><button class="btn primary" id="btnCopyPreview">Salin Teks Ini</button></div>
+    <div class="actions"><button class="btn primary big" id="btnCopyPreview">Salin Teks Ini</button></div>
   </div>
 </dialog>
 
@@ -340,18 +331,17 @@ function render(){
   $("tbody").innerHTML = slice.map(p=>`
     <tr class="${p.plannedAt?"planned":""}">
       <td><input type="checkbox" data-pa="${esc(p.noPa)}" ${batch.has(p.noPa)?"checked":""}></td>
-      <td><b>${esc(p.noPa)}</b><div class="addr">${esc(p.idPelanggan||"")}</div></td>
+      <td><b>${esc(p.noPa)}</b>${(p.kategori||"All")==="Prioritas" ? ' <span class="tag prio">Prioritas</span>' : ''}<div class="addr">${esc(p.idPelanggan||"")}</div></td>
       <td>${esc(p.nama||"-")}<div class="addr">${esc(p.alamat||"")}</div></td>
-      <td><span class="badge kp">${esc(p.kp||"-")}</span></td>
-      <td>${(p.kategori||"All")==="Prioritas" ? '<span class="badge prio">Prioritas</span>' : '<span class="badge wait">All</span>'}</td>
+      <td><span class="tag">${esc(p.kp||"-")}</span></td>
       <td>${p.plannedAt
-        ? `<span class="badge done">Sudah di-plan</span><div class="addr">${esc(fmtDate(p.plannedAt))}${p.plannedTo ? " · " + esc(p.plannedTo) : ""}</div>`
-        : '<span class="badge wait">Belum di-plan</span>'}</td>
+        ? `<span class="tag done">Sudah di-plan</span><div class="addr">${esc(fmtDate(p.plannedAt))}${p.plannedTo ? " · " + esc(p.plannedTo) : ""}</div>`
+        : '<span class="tag">Belum di-plan</span>'}</td>
     </tr>`).join("");
   $("emptyState").style.display = rows.length ? "none" : "block";
   $("emptyState").innerHTML = total
-    ? "Tidak ada PA yang cocok dengan filter."
-    : 'Belum ada data PA.<br>Upload file Excel/CSV di atas, atau klik <b>Isi Data Contoh</b> buat coba-coba dulu.';
+    ? "Tidak ada PA yang cocok dengan pencarian/filter."
+    : 'Belum ada data PA.<br>Upload file di langkah 1, atau buka “Pilihan lain” lalu klik Isi Data Contoh.';
   $("pageInfo").textContent = rows.length ? `Halaman ${page} dari ${pages} · ${rows.length.toLocaleString("id-ID")} PA` : "";
   $("btnPrev").disabled = page <= 1;
   $("btnNext").disabled = page >= pages;
