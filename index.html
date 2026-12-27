@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copas Plan PA — Salin Reminder</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#0b2a4a; --teal:#0e9f8a; --teal-dark:#0b7c6b; --sky:#e8f4f8;
+    --bg:#f2f6f9; --card:#ffffff; --ink:#16324a; --muted:#6b8296;
+    --line:#dce7ee; --amber:#f5a623; --red:#e05252; --green:#1d9d74;
+    --radius:16px; --shadow:0 6px 24px rgba(11,42,74,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(120deg,var(--navy) 0%,#0d4a6e 55%,var(--teal-dark) 130%);color:#fff;padding:26px 28px 22px}
+  header h1{margin:0;font-size:26px;letter-spacing:.2px}
+  header p{margin:6px 0 0;opacity:.85;font-size:14px;max-width:760px;line-height:1.5}
+  .wrap{max-width:1320px;margin:0 auto;padding:20px 22px 48px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-34px 0 18px}
+  .stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;border-top:4px solid var(--teal)}
+  .stat:nth-child(2){border-top-color:#2f7fc4}.stat:nth-child(3){border-top-color:var(--amber)}.stat:nth-child(4){border-top-color:#7b5cd6}
+  .stat .num{font-size:28px;font-weight:700;line-height:1}
+  .stat .lbl{margin-top:6px;font-size:13px;color:var(--muted)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .btn{border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--sky);color:var(--navy);transition:.15s}
+  .btn:hover{filter:brightness(.96)}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.primary:hover{background:var(--teal-dark)}
+  .btn.navy{background:var(--navy);color:#fff}
+  .btn.danger{background:#fdecec;color:var(--red)}
+  .btn.small{padding:7px 12px;font-size:13px;border-radius:8px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .drop{border:2px dashed #b9d2de;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:14px;background:#fbfdfe;transition:.15s}
+  .drop.over{border-color:var(--teal);background:#eafaf6;color:var(--teal-dark)}
+  .drop b{color:var(--navy)}
+  .filters{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px;margin:14px 0}
+  input[type=text],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(14,159,138,.35);border-color:var(--teal)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;padding:10px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#f7fbfd}
+  tr.planned td{opacity:.62}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .badge.kp{background:var(--sky);color:#0d4a6e}
+  .badge.prio{background:#fff3da;color:#9a6a00}
+  .badge.done{background:#e4f6ee;color:var(--green)}
+  .badge.wait{background:#eef2f5;color:var(--muted)}
+  .addr{color:var(--muted);font-size:12.5px;max-width:300px}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:13px;color:var(--muted)}
+  .empty{padding:38px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+  .batch{position:sticky;top:18px}
+  .batch-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+  .batch-item{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-bottom:1px solid var(--line);font-size:13px}
+  .batch-item:last-child{border-bottom:0}
+  .batch-item .x{margin-left:auto;border:0;background:#fdecec;color:var(--red);width:24px;height:24px;border-radius:7px;cursor:pointer;font-weight:700;flex:none}
+  .officer-box{margin-top:14px}
+  .officer-box label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+  .officer-box textarea{min-height:74px;resize:vertical}
+  .dist{margin-top:10px;display:grid;gap:8px}
+  .dist-row{display:flex;align-items:center;gap:8px;background:#f7fbfd;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13.5px}
+  .dist-row b{margin-left:auto}
+  .actions{display:grid;gap:9px;margin-top:14px}
+  .actions .btn{width:100%;padding:12px}
+  .checkline{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab{border:0;background:#e3edf3;color:var(--navy);padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
+  .tab.active{background:var(--navy);color:#fff}
+  .hist-item{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;font-size:13.5px}
+  .hist-item .meta{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.55}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  dialog{border:0;border-radius:16px;padding:0;width:min(620px,92vw);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(11,42,74,.45)}
+  .dlg-head{display:flex;align-items:center;padding:16px 20px 0}
+  .dlg-head h3{margin:0;font-size:16px}
+  .dlg-head button{margin-left:auto;border:0;background:#eef2f5;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px}
+  .dlg-body{padding:14px 20px 20px}
+  .dlg-body textarea{min-height:320px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.55}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 20px 30px;line-height:1.6}
+  @media(max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .batch{position:static}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .filters{grid-template-columns:1fr 1fr}
+    .table-scroll{overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Copas Plan PA</h1>
+  <p>Aplikasi ringkas khusus bikin plan PA: upload data, centang PA yang mau di-plan, salin format WhatsApp, kirim ke petugas. Data tersimpan di browser ini saja — tidak ada server, tidak ada biaya.</p>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">Total PA</div></div>
+    <div class="stat"><div class="num" id="stWait">0</div><div class="lbl">Belum di-plan</div></div>
+    <div class="stat"><div class="num" id="stDone">0</div><div class="lbl">Sudah di-plan</div></div>
+    <div class="stat"><div class="num" id="stBatch">0</div><div class="lbl">Di batch sekarang</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabData">Data PA</button>
+    <button class="tab" id="tabHist">Riwayat Plan</button>
+  </div>
+
+  <div class="layout" id="viewData">
+    <section class="card">
+      <h2>Data PA</h2>
+      <p class="sub">Upload file Excel/CSV dengan kolom yang sama seperti template IDMS (NO PA, ID PELANGGAN, NAMA PELANGGAN, ID PLN, TELEPON, ALAMAT, WILAYAH, KP, TANGGAL PA, CATATAN, LATITUDE, LONGITUDE, KATEGORI PA, STATUS). No PA yang sama akan diperbarui, tidak dobel.</p>
+
+      <div class="drop" id="drop">
+        Tarik file Excel/CSV ke sini, atau <b>klik untuk memilih file</b>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+      </div>
+
+      <div class="toolbar" style="margin-top:12px">
+        <button class="btn small" id="btnTemplate">Unduh Template CSV</button>
+        <button class="btn small" id="btnSample">Isi Data Contoh</button>
+        <button class="btn small" id="btnExport">Cadangkan Data (JSON)</button>
+        <button class="btn small" id="btnImport">Pulihkan Cadangan</button>
+        <input type="file" id="importInput" accept=".json" hidden>
+        <button class="btn small danger" id="btnWipe">Hapus Semua Data</button>
+      </div>
+
+      <div class="filters">
+        <input type="search" id="fSearch" placeholder="Cari No PA, nama, ID pelanggan, alamat…">
+        <select id="fKp"><option value="">Semua KP</option></select>
+        <select id="fStatus">
+          <option value="">Semua status plan</option>
+          <option value="wait">Belum di-plan</option>
+          <option value="done">Sudah di-plan</option>
+        </select>
+        <select id="fKategori">
+          <option value="">Semua kategori</option>
+          <option value="Prioritas">Prioritas</option>
+          <option value="All">All</option>
+        </select>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn small" id="btnSelectPage">Centang Halaman Ini</button>
+        <button class="btn small" id="btnSelectAll">Centang Semua Hasil Filter</button>
+        <button class="btn small" id="btnClearSel">Kosongkan Batch</button>
+        <span id="selInfo" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th style="width:34px"></th><th>No PA</th><th>Pelanggan</th><th>KP</th><th>Kategori</th><th>Status Plan</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="emptyState">Belum ada data PA.<br>Upload file Excel/CSV di atas, atau klik <b>Isi Data Contoh</b> buat coba-coba dulu.</div>
+      </div>
+
+      <div class="pager">
+        <button class="btn small" id="btnPrev">‹ Sebelumnya</button>
+        <span id="pageInfo"></span>
+        <button class="btn small" id="btnNext">Berikutnya ›</button>
+      </div>
+    </section>
+
+    <aside class="card batch">
+      <h2>Batch Plan</h2>
+      <p class="sub">PA yang dicentang masuk ke sini. Salin formatnya persis seperti reminder IDMS, tinggal tempel ke WhatsApp.</p>
+      <div class="batch-list" id="batchList"></div>
+      <div class="empty" id="batchEmpty" style="padding:18px 10px">Batch masih kosong.<br>Centang PA di tabel sebelah.</div>
+
+      <div class="officer-box">
+        <label for="officers">Nama petugas (satu nama per baris, opsional)</label>
+        <textarea id="officers" placeholder="Contoh:&#10;Petugas Satu&#10;Petugas Dua"></textarea>
+        <p class="sub" style="margin:6px 0 0">Kalau diisi, PA di batch dibagi rata bergiliran dan bisa disalin per petugas.</p>
+        <div class="dist" id="dist"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="btnCopyAll">Salin Semua PA di Batch</button>
+        <button class="btn navy" id="btnPreview">Lihat Pratinjau Teks</button>
+        <button class="btn" id="btnMark">Tandai Sudah Di-plan &amp; Simpan Riwayat</button>
+      </div>
+      <label class="checkline"><input type="checkbox" id="chkAutoMark" checked>
+        <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat (biar tidak ke-plan dobel).</span></label>
+    </aside>
+  </div>
+
+  <section class="card" id="viewHist" hidden>
+    <h2>Riwayat Plan</h2>
+    <p class="sub">Catatan plan yang sudah disalin/ditandai. Menghapus riwayat tidak mengubah tanda sudah di-plan pada PA; pakai tombol reset kalau tandanya mau dikembalikan.</p>
+    <div class="toolbar">
+      <button class="btn small" id="btnResetMarks">Reset Semua Tanda Sudah Di-plan</button>
+      <button class="btn small danger" id="btnClearHist">Hapus Semua Riwayat</button>
+    </div>
+    <div id="histList"></div>
+    <div class="empty" id="histEmpty">Belum ada riwayat plan.</div>
+  </section>
+</div>
+
+<footer>Copas Plan PA — versi percobaan tanpa hosting. Data hanya tersimpan di browser perangkat ini (localStorage), jadi cadangkan berkala lewat tombol Cadangkan Data.</footer>
+
+<dialog id="dlgPreview">
+  <div class="dlg-head"><h3>Pratinjau Teks WhatsApp</h3><button id="dlgClose">✕</button></div>
+  <div class="dlg-body">
+    <textarea id="previewText" readonly></textarea>
+    <div class="actions"><button class="btn primary" id="btnCopyPreview">Salin Teks Ini</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const KEY = "copasPlanPa.v1";
+const PAGE_SIZE = 20;
+let state = load();
+let batch = new Set();
+let page = 1;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); return {pa:s.pa||[], history:s.history||[], officers:s.officers||""}; }
+  }catch(e){}
+  return {pa:[], history:[], officers:""};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
+}
+
+/* ---------- format salin: persis reminder IDMS ---------- */
+function formatPhone(phone){
+  let d = String(phone ?? "").replace(/\D/g,"");
+  if(!d) return "-";
+  if(d.startsWith("0")) d = "62" + d.slice(1);
+  else if(d.startsWith("8")) d = "62" + d;
+  return "+" + d;
+}
+function paBlock(p){
+  return ["ID Pelanggan", p.idPelanggan || "-",
+          "ID PLN", p.idPln || "-",
+          "Telepon", formatPhone(p.telepon),
+          "Nama", p.nama || "-",
+          "Alamat", p.alamat || "-"].join("\n");
+}
+const batchPa = () => state.pa.filter(p => batch.has(p.noPa));
+const buildText = list => list.map(paBlock).join("\n\n");
+
+async function copyText(text, label){
+  if(!text){ toast("Tidak ada PA untuk disalin."); return false; }
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  toast(label + " tersalin. Tinggal tempel ke WhatsApp.");
+  return true;
+}
+
+/* ---------- petugas & pembagian ---------- */
+const officerNames = () => $("officers").value.split("\n").map(s=>s.trim()).filter(Boolean);
+function distribution(){
+  const names = officerNames(), list = batchPa();
+  if(!names.length) return [];
+  return names.map((name,i)=>({name, items:list.filter((_,j)=>j % names.length === i)}));
+}
+
+/* ---------- tandai & riwayat ---------- */
+function markPlanned(items, petugasOf){
+  if(!items.length) return;
+  const now = new Date();
+  const detail = items.map(p=>{
+    p.plannedAt = now.toISOString();
+    p.plannedTo = petugasOf ? (petugasOf(p) || "") : "";
+    return {noPa:p.noPa, petugas:p.plannedTo};
+  });
+  state.history.unshift({id:Date.now(), at:now.toISOString(), total:items.length, detail});
+  save();
+}
+function autoMarkIfChecked(items, petugasOf){
+  if($("chkAutoMark").checked && items.length){ markPlanned(items, petugasOf); render(); }
+}
+function petugasMap(){
+  const map = {};
+  distribution().forEach(d=>d.items.forEach(p=>map[p.noPa]=d.name));
+  return p => map[p.noPa] || "";
+}
+
+/* ---------- filter & render tabel ---------- */
+function filtered(){
+  const q = $("fSearch").value.trim().toLowerCase();
+  const kp = $("fKp").value, st = $("fStatus").value, kat = $("fKategori").value;
+  return state.pa.filter(p=>{
+    if(kp && p.kp !== kp) return false;
+    if(kat && (p.kategori||"All") !== kat) return false;
+    if(st === "wait" && p.plannedAt) return false;
+    if(st === "done" && !p.plannedAt) return false;
+    if(q){
+      const hay = [p.noPa,p.idPelanggan,p.nama,p.idPln,p.telepon,p.alamat,p.wilayah,p.kp].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+const fmtDate = iso => iso ? new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+
+function render(){
+  const total = state.pa.length;
+  const done = state.pa.filter(p=>p.plannedAt).length;
+  $("stTotal").textContent = total.toLocaleString("id-ID");
+  $("stWait").textContent = (total-done).toLocaleString("id-ID");
+  $("stDone").textContent = done.toLocaleString("id-ID");
+  $("stBatch").textContent = batch.size.toLocaleString("id-ID");
+  $("selInfo").textContent = batch.size ? batch.size + " PA di batch" : "";
+
+  const kps = [...new Set(state.pa.map(p=>p.kp).filter(Boolean))].sort();
+  const curKp = $("fKp").value;
+  $("fKp").innerHTML = '<option value="">Semua KP</option>' + kps.map(k=>`<option ${k===curKp?"selected":""}>${esc(k)}</option>`).join("");
+
+  const rows = filtered();
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if(page > pages) page = pages;
+  const slice = rows.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+
+  $("tbody").innerHTML = slice.map(p=>`
+    <tr class="${p.plannedAt?"planned":""}">
+      <td><input type="checkbox" data-pa="${esc(p.noPa)}" ${batch.has(p.noPa)?"checked":""}></td>
+      <td><b>${esc(p.noPa)}</b><div class="addr">${esc(p.idPelanggan||"")}</div></td>
+      <td>${esc(p.nama||"-")}<div class="addr">${esc(p.alamat||"")}</div></td>
+      <td><span class="badge kp">${esc(p.kp||"-")}</span></td>
+      <td>${(p.kategori||"All")==="Prioritas" ? '<span class="badge prio">Prioritas</span>' : '<span class="badge wait">All</span>'}</td>
+      <td>${p.plannedAt
+        ? `<span class="badge done">Sudah di-plan</span><div class="addr">${esc(fmtDate(p.plannedAt))}${p.plannedTo ? " · " + esc(p.plannedTo) : ""}</div>`
+        : '<span class="badge wait">Belum di-plan</span>'}</td>
+    </tr>`).join("");
+  $("emptyState").style.display = rows.length ? "none" : "block";
+  $("emptyState").innerHTML = total
+    ? "Tidak ada PA yang cocok dengan filter."
+    : 'Belum ada data PA.<br>Upload file Excel/CSV di atas, atau klik <b>Isi Data Contoh</b> buat coba-coba dulu.';
+  $("pageInfo").textContent = rows.length ? `Halaman ${page} dari ${pages} · ${rows.length.toLocaleString("id-ID")} PA` : "";
+  $("btnPrev").disabled = page <= 1;
+  $("btnNext").disabled = page >= pages;
+
+  document.querySelectorAll("#tbody input[type=checkbox]").forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      cb.checked ? batch.add(cb.dataset.pa) : batch.delete(cb.dataset.pa);
+      render();
+    });
+  });
+
+  renderBatch();
+  renderHistory();
+}
+
+function renderBatch(){
+  const list = batchPa();
+  $("batchEmpty").style.display = list.length ? "none" : "block";
+  $("batchList").style.display = list.length ? "block" : "none";
+  $("batchList").innerHTML = list.map((p,i)=>`
+    <div class="batch-item">
+      <div><b>${i+1}. ${esc(p.noPa)}</b> — ${esc(p.nama||"-")}
+        <div class="addr">${esc(p.kp||"")}${p.alamat ? " · " + esc(p.alamat) : ""}</div></div>
+      <button class="x" data-remove="${esc(p.noPa)}" title="Keluarkan dari batch">✕</button>
+    </div>`).join("");
+  document.querySelectorAll("[data-remove]").forEach(b=>{
+    b.addEventListener("click", ()=>{ batch.delete(b.dataset.remove); render(); });
+  });
+
+  const dist = distribution();
+  $("dist").innerHTML = dist.map((d,i)=>`
+    <div class="dist-row"><span>${esc(d.name)}</span><b>${d.items.length} PA</b>
+      <button class="btn small primary" data-copy-officer="${i}" ${d.items.length?"":"disabled"}>Salin</button></div>`).join("");
+  document.querySelectorAll("[data-copy-officer]").forEach(b=>{
+    b.addEventListener("click", async ()=>{
+      const d = distribution()[Number(b.dataset.copyOfficer)];
+      if(await copyText(buildText(d.items), "Plan " + d.name)) autoMarkIfChecked(d.items, ()=>d.name);
+    });
+  });
+
+  $("btnCopyAll").disabled = !list.length;
+  $("btnPreview").disabled = !list.length;
+  $("btnMark").disabled = !list.length;
+}
+
+function renderHistory(){
+  $("histEmpty").style.display = state.history.length ? "none" : "block";
+  $("histList").innerHTML = state.history.map(h=>{
+    const per = {};
+    h.detail.forEach(d=>{ const k = d.petugas || "Tanpa petugas"; per[k] = (per[k]||0)+1; });
+    const ringkas = Object.entries(per).map(([k,v])=>`${k}: ${v} PA`).join(" · ");
+    return `<div class="hist-item">
+      <b>${h.total} PA di-plan</b> — ${esc(fmtDate(h.at))}
+      <div class="meta">${esc(ringkas)}<br>${esc(h.detail.map(d=>d.noPa).join(", "))}</div>
+      <div style="margin-top:9px;display:flex;gap:8px">
+        <button class="btn small" data-hist-copy="${h.id}">Salin Lagi</button>
+        <button class="btn small danger" data-hist-del="${h.id}">Hapus Riwayat Ini</button>
+      </div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-hist-copy]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const h = state.history.find(x=>x.id === Number(b.dataset.histCopy));
+      const items = h.detail.map(d=>state.pa.find(p=>p.noPa===d.noPa)).filter(Boolean);
+      copyText(buildText(items), "Riwayat plan");
+    });
+  });
+  document.querySelectorAll("[data-hist-del]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      state.history = state.history.filter(x=>x.id !== Number(b.dataset.histDel));
+      save(); render(); toast("Riwayat dihapus.");
+    });
+  });
+}
+
+/* ---------- import Excel/CSV ---------- */
+const HEADER_MAP = {
+  nopa:"noPa", noppa:"noPa", panumber:"noPa",
+  idpelanggan:"idPelanggan", namapelanggan:"nama", nama:"nama",
+  idpln:"idPln", telepon:"telepon", nohp:"telepon", alamat:"alamat",
+  wilayah:"wilayah", kp:"kp", kantorperwakilan:"kp",
+  tanggalpa:"tanggalPa", catatan:"catatan",
+  latitude:"lat", longitude:"lng", kategoripa:"kategori", kategori:"kategori", status:"status"
+};
+function rowsToPa(rows){
+  let headerIdx = -1, map = {};
+  for(let i=0;i<Math.min(rows.length,10);i++){
+    const keys = (rows[i]||[]).map(c=>String(c??"").toLowerCase().replace(/[^a-z0-9]/g,""));
+    if(keys.some(k=>["nopa","panumber"].includes(k))){
+      headerIdx = i;
+      keys.forEach((k,j)=>{ if(HEADER_MAP[k]) map[j] = HEADER_MAP[k]; });
+      break;
+    }
+  }
+  if(headerIdx < 0) throw new Error("Kolom NO PA tidak ditemukan. Pastikan file memakai template yang benar.");
+  const out = [];
+  for(let i=headerIdx+1;i<rows.length;i++){
+    const r = rows[i]||[], p = {};
+    Object.entries(map).forEach(([j,f])=>{ p[f] = String(r[j] ?? "").trim(); });
+    if(!p.noPa) continue;
+    p.kategori = /prioritas/i.test(p.kategori||"") ? "Prioritas" : "All";
+    out.push(p);
+  }
+  return out;
+}
+function mergePa(list){
+  const byNo = new Map(state.pa.map(p=>[p.noPa,p]));
+  let baru = 0, ubah = 0;
+  list.forEach(p=>{
+    const old = byNo.get(p.noPa);
+    if(old){ Object.assign(old, p); ubah++; }
+    else{ state.pa.push(p); byNo.set(p.noPa,p); baru++; }
+  });
+  save(); page = 1; render();
+  toast(`Import selesai: ${baru} PA baru, ${ubah} PA diperbarui.`);
+}
+async function handleFile(file){
+  try{
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, {type:"array"});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:""});
+    const list = rowsToPa(rows);
+    if(!list.length){ toast("File terbaca, tapi tidak ada baris PA-nya."); return; }
+    mergePa(list);
+  }catch(e){ toast("Gagal membaca file: " + e.message); }
+}
+
+/* ---------- data contoh (dummy) ---------- */
+function sampleData(){
+  const kota = [["Bandung","Jl. Asia Afrika"],["Bandung","Jl. Buah Batu"],["Cirebon","Jl. Siliwangi"],["Tasikmalaya","Jl. HZ Mustofa"]];
+  const list = [];
+  for(let i=1;i<=12;i++){
+    const [kp,jl] = kota[i % kota.length];
+    list.push({
+      noPa:"PA-CONTOH-" + String(i).padStart(3,"0"),
+      idPelanggan:"5" + String(1000000000 + i*137),
+      nama:"Pelanggan Contoh " + i,
+      idPln:"32" + String(100000000 + i*7919),
+      telepon:"0812" + String(10000000 + i*12345),
+      alamat:jl + " No. " + (i*3) + ", " + kp,
+      wilayah:kp, kp, tanggalPa:"2026-12-27", catatan:"",
+      lat:"", lng:"", kategori: i % 4 === 0 ? "Prioritas" : "All", status:"ON PROGRESS"
+    });
+  }
+  mergePa(list);
+}
+
+/* ---------- unduh / cadangan ---------- */
+function download(name, content, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type}));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- event ---------- */
+const drop = $("drop"), fileInput = $("fileInput");
+drop.addEventListener("click", ()=>fileInput.click());
+fileInput.addEventListener("change", ()=>{ if(fileInput.files[0]) handleFile(fileInput.files[0]); fileInput.value=""; });
+["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop", e=>{ const f = e.dataTransfer.files[0]; if(f) handleFile(f); });
+
+["fSearch","fKp","fStatus","fKategori"].forEach(id=>{
+  $(id).addEventListener("input", ()=>{ page = 1; render(); });
+  $(id).addEventListener("change", ()=>{ page = 1; render(); });
+});
+$("btnPrev").addEventListener("click", ()=>{ if(page>1){page--;render();} });
+$("btnNext").addEventListener("click", ()=>{ page++; render(); });
+$("btnSelectPage").addEventListener("click", ()=>{
+  filtered().slice((page-1)*PAGE_SIZE, page*PAGE_SIZE).forEach(p=>batch.add(p.noPa)); render();
+});
+$("btnSelectAll").addEventListener("click", ()=>{ filtered().forEach(p=>batch.add(p.noPa)); render(); });
+$("btnClearSel").addEventListener("click", ()=>{ batch.clear(); render(); });
+
+$("officers").value = state.officers || "";
+$("officers").addEventListener("input", ()=>{ state.officers = $("officers").value; save(); renderBatch(); });
+
+$("btnCopyAll").addEventListener("click", async ()=>{
+  const list = batchPa();
+  if(await copyText(buildText(list), list.length + " PA")) autoMarkIfChecked(list, petugasMap());
+});
+$("btnPreview").addEventListener("click", ()=>{
+  $("previewText").value = buildText(batchPa());
+  $("dlgPreview").showModal();
+});
+$("dlgClose").addEventListener("click", ()=>$("dlgPreview").close());
+$("btnCopyPreview").addEventListener("click", async ()=>{
+  const list = batchPa();
+  if(await copyText($("previewText").value, list.length + " PA")){
+    $("dlgPreview").close(); autoMarkIfChecked(list, petugasMap());
+  }
+});
+$("btnMark").addEventListener("click", ()=>{
+  const list = batchPa();
+  markPlanned(list, petugasMap());
+  batch.clear(); render();
+  toast(list.length + " PA ditandai sudah di-plan dan masuk riwayat.");
+});
+
+$("btnTemplate").addEventListener("click", ()=>{
+  download("template-plan-pa.csv",
+    "NO PA,ID PELANGGAN,NAMA PELANGGAN,ID PLN,TELEPON,ALAMAT,WILAYAH,KP,TANGGAL PA,CATATAN,LATITUDE,LONGITUDE,KATEGORI PA,STATUS\n",
+    "text/csv");
+});
+$("btnSample").addEventListener("click", sampleData);
+$("btnExport").addEventListener("click", ()=>{
+  download("cadangan-copas-plan-pa.json", JSON.stringify(state,null,2), "application/json");
+  toast("Cadangan data diunduh.");
+});
+$("btnImport").addEventListener("click", ()=>$("importInput").click());
+$("importInput").addEventListener("change", async ()=>{
+  const f = $("importInput").files[0]; if(!f) return;
+  try{
+    const s = JSON.parse(await f.text());
+    if(!Array.isArray(s.pa)) throw new Error("format tidak dikenal");
+    state = {pa:s.pa, history:s.history||[], officers:s.officers||""};
+    $("officers").value = state.officers;
+    batch.clear(); save(); page = 1; render();
+    toast("Cadangan dipulihkan: " + state.pa.length + " PA.");
+  }catch(e){ toast("Gagal memulihkan cadangan: " + e.message); }
+  $("importInput").value = "";
+});
+$("btnWipe").addEventListener("click", ()=>{
+  if(!confirm("Hapus SEMUA data PA dan riwayat plan di browser ini? Tindakan ini tidak bisa dibatalkan.")) return;
+  state = {pa:[], history:[], officers:state.officers};
+  batch.clear(); save(); page = 1; render(); toast("Semua data dihapus.");
+});
+$("btnResetMarks").addEventListener("click", ()=>{
+  if(!confirm("Reset tanda sudah di-plan pada semua PA? Riwayat plan tetap tersimpan.")) return;
+  state.pa.forEach(p=>{ delete p.plannedAt; delete p.plannedTo; });
+  save(); render(); toast("Tanda sudah di-plan direset.");
+});
+$("btnClearHist").addEventListener("click", ()=>{
+  if(!confirm("Hapus semua riwayat plan?")) return;
+  state.history = []; save(); render(); toast("Riwayat plan dihapus.");
+});
+
+$("tabData").addEventListener("click", ()=>{
+  $("tabData").classList.add("active"); $("tabHist").classList.remove("active");
+  $("viewData").hidden = false; $("viewHist").hidden = true;
+});
+$("tabHist").addEventListener("click", ()=>{
+  $("tabHist").classList.add("active"); $("tabData").classList.remove("active");
+  $("viewData").hidden = true; $("viewHist").hidden = false; renderHistory();
+});
+
+render();
+</script>
+</body>
+</html>
