@@ -3,206 +3,368 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Copas Plan PA</title>
+<title>Copas Plan PA — PLN Icon Plus</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-  :root{--ink:#1c2b39;--muted:#7a8b99;--line:#e4ebf0;--teal:#0e9f8a;--teal-dark:#0b7c6b;--navy:#14344f;--red:#d9534f;--bg:#f7fafb}
+  :root{
+    --pln:#0b3d91; --pln-deep:#072a66; --pln-ink:#0a1f44;
+    --energy:#00b36b; --energy-soft:#e6f7ef; --sky:#eaf2fd;
+    --ink:#16283f; --muted:#6d7f93; --line:#e2eaf2; --bg:#f4f8fc;
+    --red:#d9534f; --amber:#b97e06; --amber-soft:#fff3da;
+    --shadow:0 10px 30px rgba(7,42,102,.08); --radius:18px;
+  }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
-  .wrap{max-width:920px;margin:0 auto;padding:36px 20px 60px}
-  h1{margin:0;font-size:28px;letter-spacing:-.3px}
-  .lede{color:var(--muted);margin:6px 0 0}
-  .summary{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
-  .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13.5px;color:var(--muted)}
-  .pill b{color:var(--ink)}
-  section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px}
-  .step{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
-  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
-  .step h2{margin:0;font-size:18px}
-  .step p{margin:2px 0 0;color:var(--muted);font-size:14px}
-  .drop{border:2px dashed #c3d5df;border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;background:#fbfdfe}
-  .drop:hover,.drop.over{border-color:var(--teal);color:var(--teal-dark);background:#f0faf7}
-  .drop b{color:var(--navy)}
-  details{margin-top:14px}
-  summary{cursor:pointer;color:var(--muted);font-size:14px}
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
-  .btn:hover{border-color:#c3d5df;background:#f7fafb}
-  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-  .btn.primary:hover{background:var(--teal-dark)}
-  .btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+  button{font-family:inherit}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes growBar{from{width:0}}
+  .anim{animation:fadeUp .55s cubic-bezier(.22,.8,.32,1) both}
+  .d1{animation-delay:.05s}.d2{animation-delay:.12s}.d3{animation-delay:.19s}.d4{animation-delay:.26s}.d5{animation-delay:.33s}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+  /* ---------- logo ---------- */
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo .mark{flex:none;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,var(--pln) 0%,#0a5cc4 60%,var(--energy) 135%);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(11,61,145,.35)}
+  .logo .mark svg{width:22px;height:22px}
+  .logo .name{line-height:1.15}
+  .logo .name b{font-size:16.5px;letter-spacing:.2px;display:block}
+  .logo .name span{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;opacity:.75}
+
+  /* ---------- login ---------- */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:
+    radial-gradient(900px 480px at 85% -10%,rgba(0,179,107,.22),transparent 60%),
+    radial-gradient(800px 520px at -10% 110%,rgba(10,92,196,.35),transparent 60%),
+    linear-gradient(150deg,var(--pln-ink) 0%,var(--pln-deep) 55%,var(--pln) 100%)}
+  .login-card{width:min(920px,100%);display:grid;grid-template-columns:1.05fr 1fr;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 30px 70px rgba(3,18,45,.45);animation:popIn .5s cubic-bezier(.22,.8,.32,1) both}
+  .login-brand{position:relative;padding:40px 38px;color:#fff;background:linear-gradient(160deg,rgba(10,92,196,.25),rgba(0,179,107,.14)),linear-gradient(160deg,var(--pln-deep),var(--pln-ink));overflow:hidden}
+  .login-brand::after{content:"";position:absolute;inset:auto -60px -90px auto;width:280px;height:280px;border-radius:50%;border:34px solid rgba(255,255,255,.06)}
+  .login-brand h1{margin:30px 0 10px;font-size:31px;line-height:1.18;letter-spacing:-.4px}
+  .login-brand h1 em{font-style:normal;color:#5eeaa8}
+  .login-brand p{margin:0;color:rgba(255,255,255,.82);max-width:34ch}
+  .login-steps{margin:30px 0 0;padding:0;list-style:none;display:grid;gap:13px;position:relative;z-index:1}
+  .login-steps li{display:flex;gap:11px;align-items:center;color:rgba(255,255,255,.92);font-size:14.5px}
+  .login-steps .dot{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}
+  .login-form{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}
+  .login-form h2{margin:0 0 6px;font-size:22px;letter-spacing:-.2px}
+  .login-form .sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+  .field input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit;background:#fbfdff;transition:.15s}
+  .field input:focus{outline:none;border-color:var(--pln);box-shadow:0 0 0 4px rgba(11,61,145,.12);background:#fff}
+  .login-error{display:none;background:#fdecec;color:#a33;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-bottom:14px}
+  .login-error.show{display:block;animation:fadeUp .3s both}
+  .login-note{margin-top:20px;background:var(--sky);border-radius:12px;padding:12px 14px;font-size:12.8px;color:#33506f;line-height:1.55}
+  @media(max-width:760px){.login-card{grid-template-columns:1fr}.login-brand{padding:28px 26px 8px}.login-brand h1{font-size:24px;margin-top:20px}.login-steps{display:none}.login-form{padding:24px 26px 30px}}
+
+  /* ---------- tombol ---------- */
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:hover{border-color:#c4d6e8;background:#f7fbff;transform:translateY(-1px)}
+  .btn:active{transform:none}
+  .btn.primary{background:linear-gradient(135deg,var(--pln),#0a5cc4);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(11,61,145,.28)}
+  .btn.primary:hover{filter:brightness(1.07);background:linear-gradient(135deg,var(--pln),#0a5cc4)}
+  .btn.energy{background:linear-gradient(135deg,#00a35f,var(--energy));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(0,179,107,.3)}
+  .btn.energy:hover{filter:brightness(1.06)}
   .btn.danger{color:var(--red)}
-  .btn.small{padding:7px 12px;font-size:13px}
-  .btn.big{width:100%;padding:14px;font-size:15.5px;border-radius:12px}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:6px}
-  input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink)}
-  input:focus,select:focus,textarea:focus{outline:2px solid rgba(14,159,138,.3);border-color:var(--teal)}
-  table{width:100%;border-collapse:collapse;margin-top:8px}
-  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line)}
-  td{padding:11px 8px;border-bottom:1px solid #eef3f6;vertical-align:top}
+  .btn.small{padding:7px 12px;font-size:13px;border-radius:9px}
+  .btn.big{width:100%;padding:14px;font-size:15.5px;border-radius:13px}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+  .spinner{width:16px;height:16px;flex:none;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite}
+
+  /* ---------- kerangka aplikasi ---------- */
+  #appScreen{display:none}
+  .topbar{position:sticky;top:0;z-index:20;color:#fff;background:linear-gradient(120deg,var(--pln-ink),var(--pln-deep) 55%,var(--pln));box-shadow:0 8px 24px rgba(7,42,102,.25)}
+  .topbar-in{max-width:940px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+  .topbar .spacer{flex:1}
+  .topbar .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
+  .topbar .btn:hover{background:rgba(255,255,255,.2)}
+  .wrap{max-width:940px;margin:0 auto;padding:28px 20px 60px}
+  .lede{color:var(--muted);margin:0 0 20px;font-size:15.5px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 17px;box-shadow:var(--shadow);transition:.16s}
+  .stat:hover{transform:translateY(-2px)}
+  .stat .lbl{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .stat .num{font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin:2px 0 9px}
+  .stat .bar{height:6px;border-radius:99px;background:#e8eff6;overflow:hidden}
+  .stat .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pln),#0a5cc4);transition:width .6s cubic-bezier(.22,.8,.32,1);animation:growBar .7s both}
+  .stat.green .bar i{background:linear-gradient(90deg,#00a35f,var(--energy))}
+  .stat.amber .bar i{background:linear-gradient(90deg,#e0a100,#f2c14e)}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  .tabs{display:flex;gap:8px;margin:0 0 18px}
+  .tab{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 20px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;transition:.16s}
+  .tab:hover{color:var(--pln);border-color:#c4d6e8}
+  .tab.active{background:linear-gradient(135deg,var(--pln),#0a5cc4);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(11,61,145,.28)}
+
+  section{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .step{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+  .step .n{flex:none;width:32px;height:32px;border-radius:11px;background:linear-gradient(140deg,var(--pln),#0a5cc4);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px;box-shadow:0 5px 13px rgba(11,61,145,.3)}
+  .step h2{margin:0;font-size:18px;letter-spacing:-.2px}
+  .step p{margin:2px 0 0;color:var(--muted);font-size:14px}
+
+  .drop{border:2px dashed #b9d0e6;border-radius:15px;padding:28px 18px;text-align:center;color:var(--muted);cursor:pointer;transition:.16s;background:#fbfdff}
+  .drop:hover,.drop.over{border-color:var(--energy);color:#067a49;background:var(--energy-soft);transform:scale(1.005)}
+  .drop b{color:var(--pln)}
+  details{margin-top:14px}
+  summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+  summary:hover{color:var(--pln)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:6px}
+  input[type=search],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14.5px;font-family:inherit;background:#fbfdff;color:var(--ink);transition:.15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pln);box-shadow:0 0 0 4px rgba(11,61,145,.11);background:#fff}
+  @media(max-width:760px){.filters{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.filters{grid-template-columns:1fr}}
+
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;margin-top:8px;min-width:560px}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:10px 8px;border-bottom:2px solid var(--line)}
+  td{padding:11px 8px;border-bottom:1px solid #edf2f8;vertical-align:top}
+  tbody tr{transition:background .13s}
+  tbody tr:hover{background:#f6faff}
   tr.planned td{opacity:.55}
+  tr.inbatch{background:var(--sky)}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--pln);cursor:pointer}
   .addr{color:var(--muted);font-size:13px}
-  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef4f7;color:var(--navy);white-space:nowrap}
-  .tag.prio{background:#fff3da;color:#9a6a00}
-  .tag.done{background:#e4f6ee;color:#178a5f}
-  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;font-size:13.5px;color:var(--muted)}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sky);color:var(--pln-deep);white-space:nowrap}
+  .tag.prio{background:var(--amber-soft);color:var(--amber)}
+  .tag.done{background:var(--energy-soft);color:#067a49}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
   .empty{padding:30px 14px;text-align:center;color:var(--muted)}
-  .batch-item{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #eef3f6}
+
+  .batch-item{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #edf2f8;animation:fadeUp .35s both}
   .batch-item:last-child{border-bottom:0}
-  .batch-item .x{margin-left:auto;flex:none;border:0;background:#fdecec;color:var(--red);width:26px;height:26px;border-radius:8px;cursor:pointer;font-weight:700}
-  label.lbl{font-size:14px;font-weight:600;display:block;margin:18px 0 6px}
+  .batch-item .x{margin-left:auto;flex:none;border:0;background:#fdecec;color:var(--red);width:26px;height:26px;border-radius:8px;cursor:pointer;font-weight:700;transition:.14s}
+  .batch-item .x:hover{background:#fbd9d9}
+  label.lbl{font-size:14px;font-weight:700;display:block;margin:18px 0 6px}
   .hint{color:var(--muted);font-size:13px;margin:6px 0 0}
   #officers{min-height:70px;resize:vertical}
   .dist{display:grid;gap:8px;margin-top:12px}
-  .dist-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-  .dist-row b{margin-left:auto;color:var(--muted);font-weight:600}
+  .dist-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:13px;padding:11px 14px;background:#fbfdff;animation:fadeUp .35s both}
+  .dist-row .who{min-width:0}
+  .dist-row .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dist-row .track{flex:1;height:7px;border-radius:99px;background:#e8eff6;overflow:hidden;min-width:40px}
+  .dist-row .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#00a35f,var(--energy));transition:width .5s}
+  .dist-row .cnt{color:var(--muted);font-weight:700;white-space:nowrap}
   .actions{display:grid;gap:10px;margin-top:18px}
   .checkline{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13.5px;margin-top:14px;cursor:pointer}
   .checkline input{margin-top:3px}
-  .tabs{display:flex;gap:8px;margin:0 0 18px}
-  .tab{border:1px solid var(--line);background:#fff;color:var(--muted);padding:8px 18px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
-  .tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
-  .hist-item{border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:10px}
+
+  .hist-item{border:1px solid var(--line);border-radius:15px;padding:15px 17px;margin-bottom:10px;background:#fbfdff;animation:fadeUp .35s both}
   .hist-item .meta{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.6;word-break:break-word}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:var(--pln-ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center;box-shadow:0 14px 34px rgba(3,18,45,.35)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  dialog{border:0;border-radius:16px;padding:0;width:min(600px,92vw)}
-  dialog::backdrop{background:rgba(20,52,79,.4)}
-  .dlg-head{display:flex;align-items:center;padding:16px 20px 0}
-  .dlg-head h3{margin:0;font-size:16px}
+  dialog{border:0;border-radius:18px;padding:0;width:min(600px,92vw);box-shadow:0 30px 70px rgba(3,18,45,.4)}
+  dialog::backdrop{background:rgba(7,28,64,.5);backdrop-filter:blur(3px)}
+  .dlg-head{display:flex;align-items:center;padding:18px 20px 0}
+  .dlg-head h3{margin:0;font-size:16.5px}
   .dlg-head button{margin-left:auto;border:0;background:#eef2f5;width:30px;height:30px;border-radius:8px;cursor:pointer}
   .dlg-body{padding:14px 20px 20px}
   .dlg-body textarea{min-height:300px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.55}
   footer{color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
-  @media(max-width:640px){.filters{grid-template-columns:1fr}.table-scroll{overflow-x:auto}section{padding:18px}}
+  @media(max-width:640px){section{padding:18px}.wrap{padding:20px 14px 50px}.topbar-in{padding:12px 14px}.logo .name span{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Copas Plan PA</h1>
-  <p class="lede">Bikin plan PA, salin, tempel ke WhatsApp. Tiga langkah, selesai.</p>
 
-  <div class="summary">
-    <span class="pill">Total PA <b id="stTotal">0</b></span>
-    <span class="pill">Belum di-plan <b id="stWait">0</b></span>
-    <span class="pill">Sudah di-plan <b id="stDone">0</b></span>
-    <span class="pill">Di batch <b id="stBatch">0</b></span>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" id="tabData">Buat Plan</button>
-    <button class="tab" id="tabHist">Riwayat Plan</button>
-  </div>
-
-  <div id="viewData">
-    <section>
-      <div class="step"><div class="n">1</div><div>
-        <h2>Upload data PA</h2>
-        <p>File Excel/CSV dengan kolom template IDMS. Data hanya tersimpan di browser ini.</p>
-      </div></div>
-      <div class="drop" id="drop">Tarik file ke sini, atau <b>klik untuk memilih file</b>
-        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo">
+        <div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z" fill="#fff"/></svg></div>
+        <div class="name"><b>PLN Icon Plus</b><span>Copas Plan PA</span></div>
       </div>
+      <h1>Plan PA rapi,<br>salin, <em>kirim.</em></h1>
+      <p>Bikin plan deaktivasi, salin format reminder, tempel ke WhatsApp. Tanpa ke-plan dobel.</p>
+      <ul class="login-steps">
+        <li><span class="dot">1</span> Upload data PA dari template IDMS</li>
+        <li><span class="dot">2</span> Centang PA, bagi rata per petugas</li>
+        <li><span class="dot">3</span> Salin ke WhatsApp, otomatis anti-dobel</li>
+      </ul>
+    </div>
+    <div class="login-form">
+      <h2 id="loginTitle">Masuk</h2>
+      <p class="sub" id="loginSub">Masukkan kata sandi admin untuk membuka data PA.</p>
+      <div class="login-error" id="loginError"></div>
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <label for="loginPass" id="loginPassLabel">Kata sandi</label>
+          <input type="password" id="loginPass" autocomplete="current-password" required>
+        </div>
+        <div class="field" id="confirmField" hidden>
+          <label for="loginPass2">Ulangi kata sandi</label>
+          <input type="password" id="loginPass2" autocomplete="new-password">
+        </div>
+        <button class="btn primary big" type="submit" id="btnLogin">Masuk</button>
+      </form>
+      <div class="login-note">
+        Data PA bersifat pribadi, jadi halaman ini dikunci kata sandi dan tidak ada pendaftaran akun.
+        Catatan jujur: pada prototipe ini kata sandi hanya mengunci tampilan di browser ini.
+        Perlindungan data yang sungguhan memakai versi server (Cloudflare Workers + D1) dengan akun admin.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APLIKASI ================= -->
+<div id="appScreen">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="logo">
+        <div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z" fill="#fff"/></svg></div>
+        <div class="name"><b>Copas Plan PA</b><span>PLN Icon Plus</span></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn small" id="btnChangePass">Ganti Kata Sandi</button>
+      <button class="btn small" id="btnLogout">Keluar</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <p class="lede anim">Bikin plan PA, salin, tempel ke WhatsApp. Tiga langkah, selesai.</p>
+
+    <div class="stats">
+      <div class="stat anim d1"><div class="lbl">Total PA</div><div class="num" id="stTotal">0</div><div class="bar"><i id="barTotal" style="width:100%"></i></div></div>
+      <div class="stat amber anim d2"><div class="lbl">Belum di-plan</div><div class="num" id="stWait">0</div><div class="bar"><i id="barWait" style="width:0%"></i></div></div>
+      <div class="stat green anim d3"><div class="lbl">Sudah di-plan</div><div class="num" id="stDone">0</div><div class="bar"><i id="barDone" style="width:0%"></i></div></div>
+      <div class="stat anim d4"><div class="lbl">Di batch</div><div class="num" id="stBatch">0</div><div class="bar"><i id="barBatch" style="width:0%"></i></div></div>
+    </div>
+
+    <div class="tabs anim d2">
+      <button class="tab active" id="tabData">Buat Plan</button>
+      <button class="tab" id="tabHist">Riwayat Plan</button>
+    </div>
+
+    <div id="viewData">
+      <section class="anim d2">
+        <div class="step"><div class="n">1</div><div>
+          <h2>Upload data PA</h2>
+          <p>File Excel/CSV dengan kolom template IDMS. Data hanya tersimpan di browser ini.</p>
+        </div></div>
+        <div class="drop" id="drop">Tarik file ke sini, atau <b>klik untuk memilih file</b>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+        </div>
+        <details>
+          <summary>Pilihan lain</summary>
+          <div class="toolbar">
+            <button class="btn small" id="btnTemplate">Unduh Template CSV</button>
+            <button class="btn small" id="btnSample">Isi Data Contoh</button>
+            <button class="btn small" id="btnExport">Cadangkan Data</button>
+            <button class="btn small" id="btnImport">Pulihkan Cadangan</button>
+            <input type="file" id="importInput" accept=".json" hidden>
+            <button class="btn small danger" id="btnWipe">Hapus Semua Data</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="anim d3">
+        <div class="step"><div class="n">2</div><div>
+          <h2>Pilih PA yang mau di-plan</h2>
+          <p>Centang PA-nya, nanti terkumpul di langkah 3.</p>
+        </div></div>
+        <div class="filters">
+          <input type="search" id="fSearch" placeholder="Cari No PA, nama, alamat…">
+          <select id="fKp"><option value="">Semua KP</option></select>
+          <select id="fStatus">
+            <option value="">Semua status</option>
+            <option value="wait">Belum di-plan</option>
+            <option value="done">Sudah di-plan</option>
+          </select>
+          <select id="fKategori">
+            <option value="">Semua kategori</option>
+            <option value="Prioritas">Prioritas</option>
+            <option value="All">All</option>
+          </select>
+        </div>
+        <div class="toolbar">
+          <button class="btn small" id="btnSelectPage">Centang Halaman Ini</button>
+          <button class="btn small" id="btnSelectAll">Centang Semua Hasil Filter</button>
+          <button class="btn small" id="btnClearSel">Kosongkan Pilihan</button>
+          <span id="selInfo" class="hint" style="margin:0"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:34px"></th><th>PA</th><th>Pelanggan</th><th>KP</th><th>Status</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty" id="emptyState">Belum ada data PA.<br>Upload file di langkah 1, atau buka “Pilihan lain” lalu klik Isi Data Contoh.</div>
+        </div>
+        <div class="pager">
+          <button class="btn small" id="btnPrev">‹ Sebelumnya</button>
+          <span id="pageInfo"></span>
+          <button class="btn small" id="btnNext">Berikutnya ›</button>
+        </div>
+      </section>
+
+      <section class="anim d4">
+        <div class="step"><div class="n">3</div><div>
+          <h2>Salin dan kirim ke WhatsApp</h2>
+          <p>Formatnya persis reminder IDMS, tinggal tempel.</p>
+        </div></div>
+        <div id="batchList"></div>
+        <div class="empty" id="batchEmpty">Belum ada PA dipilih.<br>Centang dulu PA-nya di langkah 2.</div>
+
+        <label class="lbl" for="officers">Nama petugas <span style="color:var(--muted);font-weight:400">(opsional, satu nama per baris)</span></label>
+        <textarea id="officers" placeholder="Petugas Satu&#10;Petugas Dua"></textarea>
+        <p class="hint">Kalau diisi, PA dibagi rata bergiliran dan bisa disalin per petugas.</p>
+        <div class="dist" id="dist"></div>
+
+        <div class="actions">
+          <button class="btn energy big" id="btnCopyAll">Salin Semua PA di Batch</button>
+          <button class="btn big" id="btnPreview">Lihat Pratinjau Teks</button>
+          <button class="btn big" id="btnMark">Tandai Sudah Di-plan Saja</button>
+        </div>
+        <label class="checkline"><input type="checkbox" id="chkAutoMark" checked>
+          <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat, biar tidak ke-plan dobel.</span></label>
+      </section>
+    </div>
+
+    <section id="viewHist" hidden>
+      <div class="step"><div class="n">↺</div><div>
+        <h2>Riwayat Plan</h2>
+        <p>Plan yang sudah pernah disalin/ditandai.</p>
+      </div></div>
+      <div id="histList"></div>
+      <div class="empty" id="histEmpty">Belum ada riwayat plan.</div>
       <details>
         <summary>Pilihan lain</summary>
         <div class="toolbar">
-          <button class="btn small" id="btnTemplate">Unduh Template CSV</button>
-          <button class="btn small" id="btnSample">Isi Data Contoh</button>
-          <button class="btn small" id="btnExport">Cadangkan Data</button>
-          <button class="btn small" id="btnImport">Pulihkan Cadangan</button>
-          <input type="file" id="importInput" accept=".json" hidden>
-          <button class="btn small danger" id="btnWipe">Hapus Semua Data</button>
+          <button class="btn small" id="btnResetMarks">Reset Tanda Sudah Di-plan</button>
+          <button class="btn small danger" id="btnClearHist">Hapus Semua Riwayat</button>
         </div>
       </details>
     </section>
 
-    <section>
-      <div class="step"><div class="n">2</div><div>
-        <h2>Pilih PA yang mau di-plan</h2>
-        <p>Centang PA-nya, nanti terkumpul di langkah 3.</p>
-      </div></div>
-      <div class="filters">
-        <input type="search" id="fSearch" placeholder="Cari No PA, nama, alamat…">
-        <select id="fKp"><option value="">Semua KP</option></select>
-        <select id="fStatus">
-          <option value="">Semua status</option>
-          <option value="wait">Belum di-plan</option>
-          <option value="done">Sudah di-plan</option>
-        </select>
-      </div>
-      <select id="fKategori" hidden>
-        <option value="">Semua kategori</option>
-        <option value="Prioritas">Prioritas</option>
-        <option value="All">All</option>
-      </select>
-      <div class="toolbar">
-        <button class="btn small" id="btnSelectPage">Centang Halaman Ini</button>
-        <button class="btn small" id="btnSelectAll">Centang Semua Hasil Filter</button>
-        <button class="btn small" id="btnClearSel">Kosongkan Pilihan</button>
-        <span id="selInfo" class="hint" style="margin:0"></span>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th style="width:34px"></th><th>PA</th><th>Pelanggan</th><th>KP</th><th>Status</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-        <div class="empty" id="emptyState">Belum ada data PA.<br>Upload file di langkah 1, atau buka “Pilihan lain” lalu klik Isi Data Contoh.</div>
-      </div>
-      <div class="pager">
-        <button class="btn small" id="btnPrev">‹ Sebelumnya</button>
-        <span id="pageInfo"></span>
-        <button class="btn small" id="btnNext">Berikutnya ›</button>
-      </div>
-    </section>
-
-    <section>
-      <div class="step"><div class="n">3</div><div>
-        <h2>Salin dan kirim ke WhatsApp</h2>
-        <p>Formatnya persis reminder IDMS, tinggal tempel.</p>
-      </div></div>
-      <div id="batchList"></div>
-      <div class="empty" id="batchEmpty">Belum ada PA dipilih.<br>Centang dulu PA-nya di langkah 2.</div>
-
-      <label class="lbl" for="officers">Nama petugas <span style="color:var(--muted);font-weight:400">(opsional, satu nama per baris)</span></label>
-      <textarea id="officers" placeholder="Petugas Satu&#10;Petugas Dua"></textarea>
-      <p class="hint">Kalau diisi, PA dibagi rata bergiliran dan bisa disalin per petugas.</p>
-      <div class="dist" id="dist"></div>
-
-      <div class="actions">
-        <button class="btn primary big" id="btnCopyAll">Salin Semua PA di Batch</button>
-        <button class="btn big" id="btnPreview">Lihat Pratinjau Teks</button>
-        <button class="btn big" id="btnMark">Tandai Sudah Di-plan Saja</button>
-      </div>
-      <label class="checkline"><input type="checkbox" id="chkAutoMark" checked>
-        <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat, biar tidak ke-plan dobel.</span></label>
-    </section>
+    <footer>Data hanya tersimpan di browser perangkat ini dan terkunci kata sandi admin.<br>Cadangkan berkala lewat “Pilihan lain” di langkah 1.</footer>
   </div>
-
-  <section id="viewHist" hidden>
-    <div class="step"><div class="n">↺</div><div>
-      <h2>Riwayat Plan</h2>
-      <p>Plan yang sudah pernah disalin/ditandai.</p>
-    </div></div>
-    <div id="histList"></div>
-    <div class="empty" id="histEmpty">Belum ada riwayat plan.</div>
-    <details>
-      <summary>Pilihan lain</summary>
-      <div class="toolbar">
-        <button class="btn small" id="btnResetMarks">Reset Tanda Sudah Di-plan</button>
-        <button class="btn small danger" id="btnClearHist">Hapus Semua Riwayat</button>
-      </div>
-    </details>
-  </section>
-
-  <footer>Data hanya tersimpan di browser perangkat ini. Cadangkan berkala lewat “Pilihan lain” di langkah 1.</footer>
 </div>
 
 <dialog id="dlgPreview">
   <div class="dlg-head"><h3>Pratinjau Teks WhatsApp</h3><button id="dlgClose">✕</button></div>
   <div class="dlg-body">
     <textarea id="previewText" readonly></textarea>
-    <div class="actions"><button class="btn primary big" id="btnCopyPreview">Salin Teks Ini</button></div>
+    <div class="actions"><button class="btn energy big" id="btnCopyPreview">Salin Teks Ini</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgPass">
+  <div class="dlg-head"><h3>Ganti Kata Sandi</h3><button id="dlgPassClose">✕</button></div>
+  <div class="dlg-body">
+    <div class="login-error" id="passError"></div>
+    <form id="passForm" autocomplete="off">
+      <div class="field"><label for="passOld">Kata sandi sekarang</label>
+        <input type="password" id="passOld" autocomplete="current-password" required></div>
+      <div class="field"><label for="passNew">Kata sandi baru</label>
+        <input type="password" id="passNew" autocomplete="new-password" required></div>
+      <div class="field"><label for="passNew2">Ulangi kata sandi baru</label>
+        <input type="password" id="passNew2" autocomplete="new-password" required></div>
+      <div class="actions"><button class="btn primary big" type="submit" id="btnSavePass">Simpan Kata Sandi Baru</button></div>
+    </form>
   </div>
 </dialog>
 
@@ -211,10 +373,13 @@
 <script>
 "use strict";
 const KEY = "copasPlanPa.v1";
+const AUTH_KEY = "copasPlanPa.auth.v1";
+const SESSION_KEY = "copasPlanPa.session.v1";
 const PAGE_SIZE = 20;
 let state = load();
 let batch = new Set();
 let page = 1;
+let unlocked = false;
 
 function load(){
   try{
@@ -232,6 +397,113 @@ function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
 }
+
+/* ================= login lokal (tanpa register) =================
+   Pertama kali dibuka: admin membuat kata sandi, disimpan sebagai
+   hash SHA-256 + salt di localStorage browser ini. Sesudah itu
+   masuk memakai kata sandi tersebut. Ini gerbang tampilan untuk
+   prototipe statis; perlindungan sungguhan butuh server. */
+function getAuth(){
+  try{ return JSON.parse(localStorage.getItem(AUTH_KEY)); }catch(e){ return null; }
+}
+function randomSalt(){
+  const a = new Uint8Array(16);
+  crypto.getRandomValues(a);
+  return [...a].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function hashPassword(password, salt){
+  const data = new TextEncoder().encode(salt + ":" + password);
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function setPassword(password){
+  const salt = randomSalt();
+  const hash = await hashPassword(password, salt);
+  localStorage.setItem(AUTH_KEY, JSON.stringify({salt, hash}));
+}
+async function checkPassword(password){
+  const auth = getAuth();
+  if(!auth) return false;
+  return (await hashPassword(password, auth.salt)) === auth.hash;
+}
+function showLoginError(msg){
+  const e = $("loginError"); e.textContent = msg; e.classList.add("show");
+}
+function setupLoginScreen(){
+  const firstTime = !getAuth();
+  $("loginTitle").textContent = firstTime ? "Buat kata sandi admin" : "Masuk";
+  $("loginSub").textContent = firstTime
+    ? "Pertama kali dibuka di browser ini. Buat kata sandi admin untuk mengunci data PA. Tidak ada pendaftaran akun."
+    : "Masukkan kata sandi admin untuk membuka data PA.";
+  $("loginPassLabel").textContent = firstTime ? "Kata sandi baru" : "Kata sandi";
+  $("loginPass").autocomplete = firstTime ? "new-password" : "current-password";
+  $("confirmField").hidden = !firstTime;
+  $("loginPass2").required = firstTime;
+  $("btnLogin").textContent = firstTime ? "Buat Kata Sandi dan Masuk" : "Masuk";
+  $("loginError").classList.remove("show");
+  $("loginPass").value = ""; $("loginPass2").value = "";
+}
+function unlock(){
+  unlocked = true;
+  sessionStorage.setItem(SESSION_KEY, "1");
+  $("loginScreen").style.display = "none";
+  $("appScreen").style.display = "block";
+  $("officers").value = state.officers || "";
+  render();
+}
+function lock(){
+  unlocked = false;
+  sessionStorage.removeItem(SESSION_KEY);
+  $("appScreen").style.display = "none";
+  $("loginScreen").style.display = "flex";
+  setupLoginScreen();
+  $("loginPass").focus();
+}
+$("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const pass = $("loginPass").value;
+  const btn = $("btnLogin");
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.innerHTML = '<span class="spinner"></span> Memeriksa…';
+  try{
+    if(!getAuth()){
+      if(pass.length < 6) throw new Error("Kata sandi minimal 6 karakter.");
+      if(pass !== $("loginPass2").value) throw new Error("Ulangi kata sandi tidak sama.");
+      await setPassword(pass);
+      unlock();
+      toast("Kata sandi admin dibuat. Selamat datang.");
+    }else{
+      if(!(await checkPassword(pass))) throw new Error("Kata sandi salah. Coba lagi.");
+      unlock();
+    }
+  }catch(err){
+    showLoginError(err.message || "Gagal masuk.");
+  }finally{
+    btn.disabled = false; btn.textContent = label;
+  }
+});
+$("btnLogout").addEventListener("click", ()=>{ lock(); toast("Sudah keluar. Data PA terkunci."); });
+$("btnChangePass").addEventListener("click", ()=>{
+  $("passError").classList.remove("show");
+  $("passForm").reset();
+  $("dlgPass").showModal();
+});
+$("dlgPassClose").addEventListener("click", ()=>$("dlgPass").close());
+$("passForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const err = $("passError");
+  try{
+    if(!(await checkPassword($("passOld").value))) throw new Error("Kata sandi sekarang salah.");
+    if($("passNew").value.length < 6) throw new Error("Kata sandi baru minimal 6 karakter.");
+    if($("passNew").value !== $("passNew2").value) throw new Error("Ulangi kata sandi baru tidak sama.");
+    await setPassword($("passNew").value);
+    $("dlgPass").close();
+    toast("Kata sandi berhasil diganti.");
+  }catch(ex){
+    err.textContent = ex.message; err.classList.add("show");
+  }
+});
 
 /* ---------- format salin: persis reminder IDMS ---------- */
 function formatPhone(phone){
@@ -309,14 +581,19 @@ function filtered(){
   });
 }
 const fmtDate = iso => iso ? new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+const pct = (n,d) => d ? Math.round(n/d*100) + "%" : "0%";
 
 function render(){
+  if(!unlocked) return;
   const total = state.pa.length;
   const done = state.pa.filter(p=>p.plannedAt).length;
   $("stTotal").textContent = total.toLocaleString("id-ID");
   $("stWait").textContent = (total-done).toLocaleString("id-ID");
   $("stDone").textContent = done.toLocaleString("id-ID");
   $("stBatch").textContent = batch.size.toLocaleString("id-ID");
+  $("barWait").style.width = pct(total-done, total);
+  $("barDone").style.width = pct(done, total);
+  $("barBatch").style.width = pct(batch.size, total);
   $("selInfo").textContent = batch.size ? batch.size + " PA di batch" : "";
 
   const kps = [...new Set(state.pa.map(p=>p.kp).filter(Boolean))].sort();
@@ -329,7 +606,7 @@ function render(){
   const slice = rows.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
 
   $("tbody").innerHTML = slice.map(p=>`
-    <tr class="${p.plannedAt?"planned":""}">
+    <tr class="${p.plannedAt?"planned":""} ${batch.has(p.noPa)?"inbatch":""}">
       <td><input type="checkbox" data-pa="${esc(p.noPa)}" ${batch.has(p.noPa)?"checked":""}></td>
       <td><b>${esc(p.noPa)}</b>${(p.kategori||"All")==="Prioritas" ? ' <span class="tag prio">Prioritas</span>' : ''}<div class="addr">${esc(p.idPelanggan||"")}</div></td>
       <td>${esc(p.nama||"-")}<div class="addr">${esc(p.alamat||"")}</div></td>
@@ -372,8 +649,11 @@ function renderBatch(){
   });
 
   const dist = distribution();
+  const maxItems = Math.max(1, ...dist.map(d=>d.items.length));
   $("dist").innerHTML = dist.map((d,i)=>`
-    <div class="dist-row"><span>${esc(d.name)}</span><b>${d.items.length} PA</b>
+    <div class="dist-row"><div class="who"><b>${esc(d.name)}</b></div>
+      <div class="track"><i style="width:${Math.round(d.items.length/maxItems*100)}%"></i></div>
+      <span class="cnt">${d.items.length} PA</span>
       <button class="btn small primary" data-copy-officer="${i}" ${d.items.length?"":"disabled"}>Salin</button></div>`).join("");
   document.querySelectorAll("[data-copy-officer]").forEach(b=>{
     b.addEventListener("click", async ()=>{
@@ -451,18 +731,38 @@ function mergePa(list){
   let baru = 0, ubah = 0;
   list.forEach(p=>{
     const old = byNo.get(p.noPa);
-    if(old){ Object.assign(old, p); ubah++; }
+    if(old){ const keep = {plannedAt:old.plannedAt, plannedTo:old.plannedTo}; Object.assign(old, p, keep); ubah++; }
     else{ state.pa.push(p); byNo.set(p.noPa,p); baru++; }
   });
   save(); page = 1; render();
   toast(`Import selesai: ${baru} PA baru, ${ubah} PA diperbarui.`);
 }
+function parseCsv(text){
+  const rows = []; let row = [], cell = "", quoted = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(quoted){
+      if(c === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else quoted = false; }
+      else cell += c;
+    }else if(c === '"') quoted = true;
+    else if(c === ","){ row.push(cell); cell = ""; }
+    else if(c === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if(c !== "\r") cell += c;
+  }
+  if(cell || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
 async function handleFile(file){
   try{
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, {type:"array"});
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:""});
+    let rows;
+    if(/\.csv$/i.test(file.name) && typeof XLSX === "undefined"){
+      rows = parseCsv(await file.text());
+    }else{
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, {type:"array"});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:""});
+    }
     const list = rowsToPa(rows);
     if(!list.length){ toast("File terbaca, tapi tidak ada baris PA-nya."); return; }
     mergePa(list);
@@ -473,7 +773,7 @@ async function handleFile(file){
 function sampleData(){
   const kota = [["Bandung","Jl. Asia Afrika"],["Bandung","Jl. Buah Batu"],["Cirebon","Jl. Siliwangi"],["Tasikmalaya","Jl. HZ Mustofa"]];
   const list = [];
-  for(let i=1;i<=12;i++){
+  for(let i=1;i<=35;i++){
     const [kp,jl] = kota[i % kota.length];
     list.push({
       noPa:"PA-CONTOH-" + String(i).padStart(3,"0"),
@@ -516,7 +816,6 @@ $("btnSelectPage").addEventListener("click", ()=>{
 $("btnSelectAll").addEventListener("click", ()=>{ filtered().forEach(p=>batch.add(p.noPa)); render(); });
 $("btnClearSel").addEventListener("click", ()=>{ batch.clear(); render(); });
 
-$("officers").value = state.officers || "";
 $("officers").addEventListener("input", ()=>{ state.officers = $("officers").value; save(); renderBatch(); });
 
 $("btnCopyAll").addEventListener("click", async ()=>{
@@ -588,7 +887,13 @@ $("tabHist").addEventListener("click", ()=>{
   $("viewData").hidden = true; $("viewHist").hidden = false; renderHistory();
 });
 
-render();
+/* ---------- mulai: terkunci sampai login ---------- */
+if(getAuth() && sessionStorage.getItem(SESSION_KEY) === "1"){
+  unlock();
+}else{
+  setupLoginScreen();
+  $("loginPass").focus();
+}
 </script>
 </body>
 </html>
