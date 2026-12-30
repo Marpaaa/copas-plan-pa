@@ -4,11 +4,12 @@ Aplikasi ringkas khusus bikin plan PA dan salin reminder WhatsApp, sebagai versi
 
 ## Login
 
-Data PA bersifat pribadi, jadi aplikasi dibuka dengan halaman login. **Tidak ada pendaftaran (register) dan tidak ada akun/kata sandi bawaan.**
+Data PA bersifat pribadi, jadi aplikasi dibuka dengan halaman login. **Hanya ada satu akun admin. Tidak ada pendaftaran (register), tidak ada tambah akun, dan tidak ada akun/kata sandi bawaan.**
 
-- Pertama kali dibuka di sebuah browser, admin membuat kata sandi sendiri (minimal 6 karakter). Kata sandi disimpan sebagai hash SHA-256 + salt di `localStorage` browser itu, bukan sebagai teks biasa.
-- Sesudah itu, membuka aplikasi harus memasukkan kata sandi tersebut. Data PA tidak ditampilkan sebelum login.
-- Di dalam aplikasi ada tombol **Ganti Kata Sandi** dan **Keluar**.
+- Pertama kali dibuka di sebuah browser, admin membuat satu akun tunggal: nama pengguna (minimal 3 karakter) dan kata sandi (minimal 6 karakter, diulang). Kata sandi disimpan sebagai hash SHA-256 + salt di `localStorage` browser itu, bukan sebagai teks biasa.
+- Sesudah itu, membuka aplikasi harus memasukkan nama pengguna dan kata sandi akun tunggal tersebut. Data PA tidak ditampilkan sebelum login.
+- Browser yang sudah punya kata sandi versi lama (tanpa nama pengguna) akan diminta melengkapi nama pengguna sekali dengan kata sandi yang sekarang; data PA dan riwayat tetap utuh.
+- Di dalam aplikasi ada tombol **Ganti Kata Sandi** dan **Keluar**. Nama pengguna yang sedang masuk tampil di bilah atas.
 
 Catatan jujur: prototipe ini masih statis tanpa server/database, jadi login-nya hanya mengunci tampilan di browser tersebut. Perlindungan data yang sungguhan membutuhkan versi server, misalnya Cloudflare Pages + Workers + D1 dengan akun admin, supaya kata sandi dan data PA tersimpan di server, bukan di browser.
 
@@ -16,13 +17,14 @@ Catatan jujur: prototipe ini masih statis tanpa server/database, jadi login-nya 
 
 Buka `index.html` di browser (klik dua kali file-nya). Tidak perlu server/hosting dan tidak perlu install apa pun. Koneksi internet hanya dibutuhkan untuk memuat pustaka pembaca Excel (SheetJS) dari CDN; file CSV tetap bisa dibaca dengan parser bawaan bila CDN tidak terjangkau.
 
-1. Login dengan kata sandi admin (buat dulu pada pembukaan pertama).
+1. Login dengan satu akun admin (buat dulu nama pengguna dan kata sandinya pada pembukaan pertama).
 2. Upload file Excel/CSV data PA (kolom sama seperti template IDMS: NO PA, ID PELANGGAN, NAMA PELANGGAN, ID PLN, TELEPON, ALAMAT, WILAYAH, KP, TANGGAL PA, CATATAN, LATITUDE, LONGITUDE, KATEGORI PA, STATUS). Tombol **Unduh Template CSV** menyediakan formatnya, dan **Isi Data Contoh** mengisi 35 data dummy untuk coba-coba.
 3. Saring data pakai pencarian, KP, status plan, atau kategori. Tabel menampilkan 20 PA per halaman.
 4. Centang PA yang mau di-plan — PA terkumpul di langkah 3 dan bisa dikeluarkan lagi satu-satu lewat tombol ✕.
 5. (Opsional) Isi nama petugas, satu nama per baris. PA di batch dibagi rata bergiliran, tampil dengan bar proporsi, dan bisa disalin per petugas.
 6. Klik **Salin Semua PA di Batch** (atau Salin per petugas), lalu tempel ke WhatsApp. Format teksnya persis format reminder IDMS.
-7. Setelah menyalin, PA otomatis ditandai sudah di-plan dan dicatat di **Riwayat Plan** supaya tidak ke-plan dobel. Perilaku ini bisa dimatikan lewat kotak centang di bawah langkah 3.
+7. Setelah menyalin, PA otomatis ditandai sudah di-plan dan dicatat di **Riwayat Plan**. Perilaku ini bisa dimatikan lewat kotak centang di bawah langkah 3.
+8. PA yang sudah pernah di-plan **tetap boleh di-plan lagi**. Saat menyalin atau menandai batch yang berisi PA seperti itu, aplikasi menampilkan dialog konfirmasi yang menyebut berapa PA yang sudah pernah di-plan beserta contoh No PA-nya; pilih lanjut untuk meneruskan (plan ulang tercatat di riwayat) atau batal untuk membatalkan. PA yang belum pernah di-plan tidak memicu konfirmasi. Tanda dan filter sudah di-plan tetap ada sebagai informasi, bukan penghalang.
 
 ## Data
 

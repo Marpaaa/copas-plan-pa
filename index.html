@@ -179,18 +179,22 @@
         <div class="name"><b>PLN Icon Plus</b><span>Copas Plan PA</span></div>
       </div>
       <h1>Plan PA rapi,<br>salin, <em>kirim.</em></h1>
-      <p>Bikin plan deaktivasi, salin format reminder, tempel ke WhatsApp. Tanpa ke-plan dobel.</p>
+      <p>Bikin plan deaktivasi, salin format reminder, tempel ke WhatsApp. Plan ulang selalu pakai konfirmasi.</p>
       <ul class="login-steps">
         <li><span class="dot">1</span> Upload data PA dari template IDMS</li>
         <li><span class="dot">2</span> Centang PA, bagi rata per petugas</li>
-        <li><span class="dot">3</span> Salin ke WhatsApp, otomatis anti-dobel</li>
+        <li><span class="dot">3</span> Salin ke WhatsApp, tanda anti-dobel</li>
       </ul>
     </div>
     <div class="login-form">
       <h2 id="loginTitle">Masuk</h2>
-      <p class="sub" id="loginSub">Masukkan kata sandi admin untuk membuka data PA.</p>
+      <p class="sub" id="loginSub">Masuk dengan satu akun admin untuk membuka data PA.</p>
       <div class="login-error" id="loginError"></div>
       <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <label for="loginUser">Nama pengguna</label>
+          <input type="text" id="loginUser" autocomplete="username" required>
+        </div>
         <div class="field">
           <label for="loginPass" id="loginPassLabel">Kata sandi</label>
           <input type="password" id="loginPass" autocomplete="current-password" required>
@@ -214,6 +218,7 @@
         <div class="name"><b>Copas Plan PA</b><span>PLN Icon Plus</span></div>
       </div>
       <div class="spacer"></div>
+      <span id="currentUser" style="font-weight:700;font-size:14px"></span>
       <button class="btn small" id="btnChangePass">Ganti Kata Sandi</button>
       <button class="btn small" id="btnLogout">Keluar</button>
     </div>
@@ -314,7 +319,7 @@
           <button class="btn big" id="btnMark">Tandai Sudah Di-plan Saja</button>
         </div>
         <label class="checkline"><input type="checkbox" id="chkAutoMark" checked>
-          <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat, biar tidak ke-plan dobel.</span></label>
+          <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat. PA yang sudah pernah di-plan tetap boleh di-plan lagi, tapi akan diminta konfirmasi dulu.</span></label>
       </section>
     </div>
 
@@ -334,7 +339,7 @@
       </details>
     </section>
 
-    <footer>Data hanya tersimpan di browser perangkat ini dan terkunci kata sandi admin.<br>Cadangkan berkala lewat “Pilihan lain” di langkah 1.</footer>
+    <footer>Data hanya tersimpan di browser perangkat ini dan terkunci satu akun admin.<br>Cadangkan berkala lewat “Pilihan lain” di langkah 1.</footer>
   </div>
 </div>
 
@@ -392,11 +397,12 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
 }
 
-/* ================= login lokal (tanpa register) =================
-   Pertama kali dibuka: admin membuat kata sandi, disimpan sebagai
-   hash SHA-256 + salt di localStorage browser ini. Sesudah itu
-   masuk memakai kata sandi tersebut. Ini gerbang tampilan untuk
-   prototipe statis; perlindungan sungguhan butuh server. */
+/* ================= login lokal: satu akun admin =================
+   Hanya ada SATU akun (nama pengguna + kata sandi), dibuat sekali
+   pada pembukaan pertama. Tidak ada register dan tidak ada tambah
+   akun. Kata sandi disimpan sebagai hash SHA-256 + salt di
+   localStorage browser ini. Ini gerbang tampilan untuk prototipe
+   statis; perlindungan sungguhan butuh server. */
 function getAuth(){
   try{ return JSON.parse(localStorage.getItem(AUTH_KEY)); }catch(e){ return null; }
 }
@@ -410,36 +416,60 @@ async function hashPassword(password, salt){
   const buf = await crypto.subtle.digest("SHA-256", data);
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-async function setPassword(password){
+async function setAccount(username, password){
   const salt = randomSalt();
   const hash = await hashPassword(password, salt);
-  localStorage.setItem(AUTH_KEY, JSON.stringify({salt, hash}));
+  localStorage.setItem(AUTH_KEY, JSON.stringify({username, salt, hash}));
+}
+async function setPassword(password){
+  const auth = getAuth();
+  await setAccount(auth ? (auth.username || "") : "", password);
 }
 async function checkPassword(password){
   const auth = getAuth();
   if(!auth) return false;
   return (await hashPassword(password, auth.salt)) === auth.hash;
 }
+async function checkCredentials(username, password){
+  const auth = getAuth();
+  if(!auth || !auth.username) return false;
+  if(username.trim().toLowerCase() !== String(auth.username).trim().toLowerCase()) return false;
+  return checkPassword(password);
+}
 function showLoginError(msg){
   const e = $("loginError"); e.textContent = msg; e.classList.add("show");
 }
 function setupLoginScreen(){
-  const firstTime = !getAuth();
-  $("loginTitle").textContent = firstTime ? "Buat kata sandi admin" : "Masuk";
-  $("loginSub").textContent = firstTime
-    ? "Pertama kali dibuka di browser ini. Buat kata sandi admin untuk mengunci data PA. Tidak ada pendaftaran akun."
-    : "Masukkan kata sandi admin untuk membuka data PA.";
-  $("loginPassLabel").textContent = firstTime ? "Kata sandi baru" : "Kata sandi";
+  const auth = getAuth();
+  const firstTime = !auth;                 // belum ada akun sama sekali
+  const legacy = !!auth && !auth.username;  // versi lama: hanya kata sandi
+  if(firstTime){
+    $("loginTitle").textContent = "Buat akun admin";
+    $("loginSub").textContent = "Pertama kali dibuka di browser ini. Buat satu akun admin untuk mengunci data PA. Hanya ada satu akun, tidak ada pendaftaran akun lain.";
+    $("loginPassLabel").textContent = "Kata sandi";
+    $("btnLogin").textContent = "Buat Akun dan Masuk";
+  }else if(legacy){
+    $("loginTitle").textContent = "Lengkapi akun admin";
+    $("loginSub").textContent = "Akun lama di browser ini belum punya nama pengguna. Isi nama pengguna dan kata sandi yang sekarang, data PA dan riwayat tetap utuh.";
+    $("loginPassLabel").textContent = "Kata sandi sekarang";
+    $("btnLogin").textContent = "Simpan Akun dan Masuk";
+  }else{
+    $("loginTitle").textContent = "Masuk";
+    $("loginSub").textContent = "Masuk dengan satu akun admin untuk membuka data PA.";
+    $("loginPassLabel").textContent = "Kata sandi";
+    $("btnLogin").textContent = "Masuk";
+  }
   $("loginPass").autocomplete = firstTime ? "new-password" : "current-password";
   $("confirmField").hidden = !firstTime;
   $("loginPass2").required = firstTime;
-  $("btnLogin").textContent = firstTime ? "Buat Kata Sandi dan Masuk" : "Masuk";
   $("loginError").classList.remove("show");
   $("loginPass").value = ""; $("loginPass2").value = "";
 }
 function unlock(){
   unlocked = true;
   sessionStorage.setItem(SESSION_KEY, "1");
+  const auth = getAuth();
+  $("currentUser").textContent = auth && auth.username ? auth.username : "";
   $("loginScreen").style.display = "none";
   $("appScreen").style.display = "block";
   $("officers").value = state.officers || "";
@@ -451,24 +481,32 @@ function lock(){
   $("appScreen").style.display = "none";
   $("loginScreen").style.display = "flex";
   setupLoginScreen();
-  $("loginPass").focus();
+  $("loginUser").focus();
 }
 $("loginForm").addEventListener("submit", async e=>{
   e.preventDefault();
+  const username = $("loginUser").value.trim();
   const pass = $("loginPass").value;
   const btn = $("btnLogin");
   btn.disabled = true;
   const label = btn.textContent;
   btn.innerHTML = '<span class="spinner"></span> Memeriksa…';
   try{
-    if(!getAuth()){
+    const auth = getAuth();
+    if(username.length < 3) throw new Error("Nama pengguna minimal 3 karakter.");
+    if(!auth){
       if(pass.length < 6) throw new Error("Kata sandi minimal 6 karakter.");
       if(pass !== $("loginPass2").value) throw new Error("Ulangi kata sandi tidak sama.");
-      await setPassword(pass);
+      await setAccount(username, pass);
       unlock();
-      toast("Kata sandi admin dibuat. Selamat datang.");
+      toast("Akun admin dibuat. Selamat datang, " + username + ".");
+    }else if(!auth.username){
+      if(!(await checkPassword(pass))) throw new Error("Kata sandi sekarang salah. Coba lagi.");
+      await setAccount(username, pass);
+      unlock();
+      toast("Akun admin dilengkapi. Data PA tetap utuh.");
     }else{
-      if(!(await checkPassword(pass))) throw new Error("Kata sandi salah. Coba lagi.");
+      if(!(await checkCredentials(username, pass))) throw new Error("Nama pengguna atau kata sandi salah. Coba lagi.");
       unlock();
     }
   }catch(err){
@@ -557,6 +595,19 @@ function petugasMap(){
   distribution().forEach(d=>d.items.forEach(p=>map[p.noPa]=d.name));
   return p => map[p.noPa] || "";
 }
+/* PA yang sudah pernah di-plan boleh di-plan lagi, cukup konfirmasi.
+   PA yang belum pernah di-plan tidak memicu dialog ini. */
+function confirmReplan(items){
+  const sudah = items.filter(p=>p.plannedAt);
+  if(!sudah.length) return true;
+  const contoh = sudah.slice(0,5).map(p=>p.noPa).join(", ");
+  const sisa = sudah.length > 5 ? ", dan " + (sudah.length-5) + " PA lainnya" : "";
+  return confirm(
+    sudah.length + " dari " + items.length + " PA sudah pernah di-plan sebelumnya.\n" +
+    "Contoh: " + contoh + sisa + ".\n\n" +
+    "Tetap lanjutkan plan ulang untuk PA tersebut?"
+  );
+}
 
 /* ---------- filter & render tabel ---------- */
 function filtered(){
@@ -634,7 +685,7 @@ function renderBatch(){
   $("batchList").style.display = list.length ? "block" : "none";
   $("batchList").innerHTML = list.map((p,i)=>`
     <div class="batch-item">
-      <div><b>${i+1}. ${esc(p.noPa)}</b> — ${esc(p.nama||"-")}
+      <div><b>${i+1}. ${esc(p.noPa)}</b> — ${esc(p.nama||"-")}${p.plannedAt ? ' <span class="tag done">Sudah pernah di-plan</span>' : ''}
         <div class="addr">${esc(p.kp||"")}${p.alamat ? " · " + esc(p.alamat) : ""}</div></div>
       <button class="x" data-remove="${esc(p.noPa)}" title="Keluarkan dari batch">✕</button>
     </div>`).join("");
@@ -652,6 +703,7 @@ function renderBatch(){
   document.querySelectorAll("[data-copy-officer]").forEach(b=>{
     b.addEventListener("click", async ()=>{
       const d = distribution()[Number(b.dataset.copyOfficer)];
+      if(!confirmReplan(d.items)) return;
       if(await copyText(buildText(d.items), "Plan " + d.name)) autoMarkIfChecked(d.items, ()=>d.name);
     });
   });
@@ -679,6 +731,7 @@ function renderHistory(){
     b.addEventListener("click", ()=>{
       const h = state.history.find(x=>x.id === Number(b.dataset.histCopy));
       const items = h.detail.map(d=>state.pa.find(p=>p.noPa===d.noPa)).filter(Boolean);
+      if(!confirmReplan(items)) return;
       copyText(buildText(items), "Riwayat plan");
     });
   });
@@ -814,6 +867,7 @@ $("officers").addEventListener("input", ()=>{ state.officers = $("officers").val
 
 $("btnCopyAll").addEventListener("click", async ()=>{
   const list = batchPa();
+  if(!confirmReplan(list)) return;
   if(await copyText(buildText(list), list.length + " PA")) autoMarkIfChecked(list, petugasMap());
 });
 $("btnPreview").addEventListener("click", ()=>{
@@ -823,12 +877,14 @@ $("btnPreview").addEventListener("click", ()=>{
 $("dlgClose").addEventListener("click", ()=>$("dlgPreview").close());
 $("btnCopyPreview").addEventListener("click", async ()=>{
   const list = batchPa();
+  if(!confirmReplan(list)) return;
   if(await copyText($("previewText").value, list.length + " PA")){
     $("dlgPreview").close(); autoMarkIfChecked(list, petugasMap());
   }
 });
 $("btnMark").addEventListener("click", ()=>{
   const list = batchPa();
+  if(!confirmReplan(list)) return;
   markPlanned(list, petugasMap());
   batch.clear(); render();
   toast(list.length + " PA ditandai sudah di-plan dan masuk riwayat.");
@@ -882,11 +938,12 @@ $("tabHist").addEventListener("click", ()=>{
 });
 
 /* ---------- mulai: terkunci sampai login ---------- */
-if(getAuth() && sessionStorage.getItem(SESSION_KEY) === "1"){
+const authAwal = getAuth();
+if(authAwal && authAwal.username && sessionStorage.getItem(SESSION_KEY) === "1"){
   unlock();
 }else{
   setupLoginScreen();
-  $("loginPass").focus();
+  $("loginUser").focus();
 }
 </script>
 </body>
