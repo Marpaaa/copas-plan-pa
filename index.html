@@ -554,9 +554,12 @@ function planDate(){
   const pad = n => String(n).padStart(2,"0");
   return pad(d.getDate()) + "/" + pad(d.getMonth()+1) + "/" + d.getFullYear();
 }
-const planCity = p => String(p.wilayah || p.kp || "").trim().toUpperCase();
+/* Nama kota inti saja: segmen pertama wilayah sebelum koma/garis miring/strip,
+   mis. "Ciamis, Purwadadi, Purwajaya" -> "CIAMIS" (kecamatan/kelurahan dibuang).
+   Wilayah kosong memakai KP. */
+const planCity = p => String(p.wilayah || p.kp || "").split(/[,/-]/)[0].trim().toUpperCase();
 /* Judul plan: PLAN KOTA dd/mm/yyyy (PETUGAS), tanggal hari saat menyalin,
-   kota dari wilayah PA (kosong: KP), petugas selalu kapital.
+   kota inti dari wilayah PA (kosong: KP), petugas selalu kapital.
    Batch campuran beberapa kota dikelompokkan per kota, masing-masing
    dengan judulnya sendiri. petugasOf boleh string atau fungsi per PA
    (untuk salin lagi dari riwayat lama). */
