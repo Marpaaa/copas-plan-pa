@@ -130,7 +130,6 @@
   input[type=checkbox]{width:17px;height:17px;accent-color:var(--pln);cursor:pointer}
   .addr{color:var(--muted);font-size:13px}
   .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sky);color:var(--pln-deep);white-space:nowrap}
-  .tag.prio{background:var(--amber-soft);color:var(--amber)}
   .tag.done{background:var(--energy-soft);color:#067a49}
   .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
   .empty{padding:30px 14px;text-align:center;color:var(--muted)}
@@ -266,11 +265,6 @@
             <option value="">All statuses</option>
             <option value="wait">Not planned yet</option>
             <option value="done">Planned</option>
-          </select>
-          <select id="fKategori">
-            <option value="">All categories</option>
-            <option value="Prioritas">Priority</option>
-            <option value="All">All</option>
           </select>
         </div>
         <div class="toolbar">
@@ -627,10 +621,9 @@ function confirmReplan(items){
 /* ---------- filter & render tabel ---------- */
 function filtered(){
   const q = $("fSearch").value.trim().toLowerCase();
-  const kp = $("fKp").value, st = $("fStatus").value, kat = $("fKategori").value;
+  const kp = $("fKp").value, st = $("fStatus").value;
   return state.pa.filter(p=>{
     if(kp && p.kp !== kp) return false;
-    if(kat && (p.kategori||"All") !== kat) return false;
     if(st === "wait" && p.plannedAt) return false;
     if(st === "done" && !p.plannedAt) return false;
     if(q){
@@ -668,7 +661,7 @@ function render(){
   $("tbody").innerHTML = slice.map(p=>`
     <tr class="${p.plannedAt?"planned":""} ${batch.has(p.noPa)?"inbatch":""}">
       <td><input type="checkbox" data-pa="${esc(p.noPa)}" ${batch.has(p.noPa)?"checked":""}></td>
-      <td><b>${esc(p.noPa)}</b>${(p.kategori||"All")==="Prioritas" ? ' <span class="tag prio">Prioritas</span>' : ''}<div class="addr">${esc(p.idPelanggan||"")}</div></td>
+      <td><b>${esc(p.noPa)}</b><div class="addr">${esc(p.idPelanggan||"")}</div></td>
       <td>${esc(p.nama||"-")}<div class="addr">${esc(p.alamat||"")}</div></td>
       <td><span class="tag">${esc(p.kp||"-")}</span></td>
       <td>${p.plannedAt
@@ -750,8 +743,7 @@ const HEADER_MAP = {
   nopa:"noPa", noppa:"noPa", panumber:"noPa",
   idpelanggan:"idPelanggan", namapelanggan:"nama", nama:"nama",
   idpln:"idPln", telepon:"telepon", nohp:"telepon", alamat:"alamat",
-  wilayah:"wilayah", kp:"kp", kantorperwakilan:"kp",
-  kategoripa:"kategori", kategori:"kategori", status:"status"
+  wilayah:"wilayah", kp:"kp", kantorperwakilan:"kp"
 };
 function rowsToPa(rows){
   let headerIdx = -1, map = {};
@@ -769,12 +761,12 @@ function rowsToPa(rows){
     const r = rows[i]||[], p = {};
     Object.entries(map).forEach(([j,f])=>{ p[f] = String(r[j] ?? "").trim(); });
     if(!p.noPa) continue;
-    p.kategori = /prioritas/i.test(p.kategori||"") ? "Prioritas" : "All";
     out.push(p);
   }
   return out;
 }
 function mergePa(list){
+  list.forEach(p=>{ delete p.kategori; delete p.status; delete p.tanggalPa; delete p.catatan; delete p.latitude; delete p.longitude; });
   const byNo = new Map(state.pa.map(p=>[p.noPa,p]));
   let baru = 0, ubah = 0;
   list.forEach(p=>{
@@ -830,7 +822,7 @@ function sampleData(){
       idPln:"32" + String(100000000 + i*7919),
       telepon:"0812" + String(10000000 + i*12345),
       alamat:jl + " No. " + (i*3) + ", " + kp,
-      wilayah:kp, kp, kategori: i % 4 === 0 ? "Prioritas" : "All", status:"ON PROGRESS"
+      wilayah:kp, kp
     });
   }
   mergePa(list);
@@ -851,7 +843,7 @@ fileInput.addEventListener("change", ()=>{ if(fileInput.files[0]) handleFile(fil
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
 drop.addEventListener("drop", e=>{ const f = e.dataTransfer.files[0]; if(f) handleFile(f); });
 
-["fSearch","fKp","fStatus","fKategori"].forEach(id=>{
+["fSearch","fKp","fStatus"].forEach(id=>{
   $(id).addEventListener("input", ()=>{ page = 1; render(); });
   $(id).addEventListener("change", ()=>{ page = 1; render(); });
 });
@@ -892,7 +884,7 @@ $("btnMark").addEventListener("click", ()=>{
 
 $("btnTemplate").addEventListener("click", ()=>{
   download("template-deactivation-planner.csv",
-    "NO PA,ID PELANGGAN,NAMA PELANGGAN,ID PLN,TELEPON,ALAMAT,WILAYAH,KP,KATEGORI PA,STATUS\n",
+    "NO PA,ID PELANGGAN,NAMA PELANGGAN,ID PLN,TELEPON,ALAMAT,WILAYAH,KP\n",
     "text/csv");
 });
 $("btnSample").addEventListener("click", sampleData);
