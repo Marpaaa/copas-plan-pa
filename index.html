@@ -48,7 +48,8 @@
   .login-steps li{display:flex;gap:11px;align-items:center;color:rgba(255,255,255,.92);font-size:14.5px}
   .login-steps .dot{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}
   .login-form{padding:40px 38px;display:flex;flex-direction:column;justify-content:center}
-  .login-form h2{margin:0 0 6px;font-size:22px;letter-spacing:-.2px}
+  .login-form h2{margin:0 0 22px;font-size:22px;letter-spacing:-.2px}
+  .login-form h2:has(+ .sub:not([hidden])){margin-bottom:6px}
   .login-form .sub{margin:0 0 22px;color:var(--muted);font-size:14px}
   .field{margin-bottom:14px}
   .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
@@ -171,16 +172,16 @@
         <div class="name"><b>Deactivation Planner</b><span>PLN Icon Plus</span></div>
       </div>
       <h1>Plan it. Copy it.<br><em>Send it.</em></h1>
-      <p>Build a deactivation plan, copy the reminder format, paste it into WhatsApp. Re-planning always asks first.</p>
+      <p>Deactivation planning without the messy spreadsheet. Send-ready plans in minutes, with no PA missed and none planned twice.</p>
       <ul class="login-steps">
-        <li><span class="dot">1</span> Upload PA data from the IDMS template</li>
-        <li><span class="dot">2</span> Pick the PA, add the officer name</li>
-        <li><span class="dot">3</span> Copy to WhatsApp, duplicate-safe marks</li>
+        <li><span class="dot">1</span> Duplicate-safe plan history</li>
+        <li><span class="dot">2</span> One-tap WhatsApp-ready format</li>
+        <li><span class="dot">3</span> Smart city &amp; officer auto-header</li>
       </ul>
     </div>
     <div class="login-form">
       <h2 id="loginTitle">Sign in</h2>
-      <p class="sub" id="loginSub">Sign in with the single admin account to open the PA data.</p>
+      <p class="sub" id="loginSub" hidden></p>
       <div class="login-error" id="loginError"></div>
       <form id="loginForm" autocomplete="off">
         <div class="field">
@@ -436,17 +437,20 @@ function setupLoginScreen(){
   const legacy = !!auth && !auth.username;  // versi lama: hanya kata sandi
   if(firstTime){
     $("loginTitle").textContent = "Create admin account";
+    $("loginSub").hidden = false;
     $("loginSub").textContent = "First time in this browser. Create the single admin account that locks the PA data. One account only, no extra sign-ups.";
     $("loginPassLabel").textContent = "Password";
     $("btnLogin").textContent = "Create Account and Sign In";
   }else if(legacy){
     $("loginTitle").textContent = "Complete admin account";
+    $("loginSub").hidden = false;
     $("loginSub").textContent = "The existing account in this browser has no username yet. Enter a username and your current password; PA data and history stay intact.";
     $("loginPassLabel").textContent = "Current password";
     $("btnLogin").textContent = "Save Account and Sign In";
   }else{
     $("loginTitle").textContent = "Sign in";
-    $("loginSub").textContent = "Sign in with the single admin account to open the PA data.";
+    $("loginSub").hidden = true;
+    $("loginSub").textContent = "";
     $("loginPassLabel").textContent = "Password";
     $("btnLogin").textContent = "Sign in";
   }
