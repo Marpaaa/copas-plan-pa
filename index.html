@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Copas Plan PA — PLN Icon Plus</title>
+<title>Deactivation Planner — PLN Icon Plus</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root{
@@ -168,7 +168,7 @@
     <div class="login-brand">
       <div class="logo">
         <div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z" fill="#fff"/></svg></div>
-        <div class="name"><b>PLN Icon Plus</b><span>Copas Plan PA</span></div>
+        <div class="name"><b>Deactivation Planner</b><span>PLN Icon Plus</span></div>
       </div>
       <h1>Plan PA rapi,<br>salin, <em>kirim.</em></h1>
       <p>Bikin plan deaktivasi, salin format reminder, tempel ke WhatsApp. Plan ulang selalu pakai konfirmasi.</p>
@@ -207,7 +207,7 @@
     <div class="topbar-in">
       <div class="logo">
         <div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z" fill="#fff"/></svg></div>
-        <div class="name"><b>Copas Plan PA</b><span>PLN Icon Plus</span></div>
+        <div class="name"><b>Deactivation Planner</b><span>PLN Icon Plus</span></div>
       </div>
       <div class="spacer"></div>
       <span id="currentUser" style="font-weight:700;font-size:14px"></span>
@@ -886,13 +886,13 @@ $("btnMark").addEventListener("click", ()=>{
 });
 
 $("btnTemplate").addEventListener("click", ()=>{
-  download("template-plan-pa.csv",
+  download("template-deactivation-planner.csv",
     "NO PA,ID PELANGGAN,NAMA PELANGGAN,ID PLN,TELEPON,ALAMAT,WILAYAH,KP,TANGGAL PA,CATATAN,LATITUDE,LONGITUDE,KATEGORI PA,STATUS\n",
     "text/csv");
 });
 $("btnSample").addEventListener("click", sampleData);
 $("btnExport").addEventListener("click", ()=>{
-  download("cadangan-copas-plan-pa.json", JSON.stringify(state,null,2), "application/json");
+  download("cadangan-deactivation-planner.json", JSON.stringify(state,null,2), "application/json");
   toast("Cadangan data diunduh.");
 });
 $("btnImport").addEventListener("click", ()=>$("importInput").click());

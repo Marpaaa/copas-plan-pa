@@ -1,4 +1,4 @@
-# Copas Plan PA — PLN Icon Plus
+# Deactivation Planner — PLN Icon Plus
 
 Aplikasi ringkas khusus bikin plan PA dan salin reminder WhatsApp, sebagai versi percobaan pengganti IDMS untuk fitur yang benar-benar dipakai: bikin batch plan, salin, kirim ke WhatsApp. Tampilannya memakai identitas PLN Icon Plus (biru PLN + aksen hijau energi).
 
