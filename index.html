@@ -236,7 +236,7 @@
       <section class="anim d2">
         <div class="step"><div class="n">1</div><div>
           <h2>Upload PA data</h2>
-          <p>Excel/CSV file with the IDMS template columns. Data stays in this browser only.</p>
+          <p>Excel/CSV file with 10 columns. Data stays in this browser only.</p>
         </div></div>
         <div class="drop" id="drop">Drag a file here, or <b>click to choose a file</b>
           <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
@@ -751,8 +751,7 @@ const HEADER_MAP = {
   idpelanggan:"idPelanggan", namapelanggan:"nama", nama:"nama",
   idpln:"idPln", telepon:"telepon", nohp:"telepon", alamat:"alamat",
   wilayah:"wilayah", kp:"kp", kantorperwakilan:"kp",
-  tanggalpa:"tanggalPa", catatan:"catatan",
-  latitude:"lat", longitude:"lng", kategoripa:"kategori", kategori:"kategori", status:"status"
+  kategoripa:"kategori", kategori:"kategori", status:"status"
 };
 function rowsToPa(rows){
   let headerIdx = -1, map = {};
@@ -831,8 +830,7 @@ function sampleData(){
       idPln:"32" + String(100000000 + i*7919),
       telepon:"0812" + String(10000000 + i*12345),
       alamat:jl + " No. " + (i*3) + ", " + kp,
-      wilayah:kp, kp, tanggalPa:"2026-12-27", catatan:"",
-      lat:"", lng:"", kategori: i % 4 === 0 ? "Prioritas" : "All", status:"ON PROGRESS"
+      wilayah:kp, kp, kategori: i % 4 === 0 ? "Prioritas" : "All", status:"ON PROGRESS"
     });
   }
   mergePa(list);
@@ -894,7 +892,7 @@ $("btnMark").addEventListener("click", ()=>{
 
 $("btnTemplate").addEventListener("click", ()=>{
   download("template-deactivation-planner.csv",
-    "NO PA,ID PELANGGAN,NAMA PELANGGAN,ID PLN,TELEPON,ALAMAT,WILAYAH,KP,TANGGAL PA,CATATAN,LATITUDE,LONGITUDE,KATEGORI PA,STATUS\n",
+    "NO PA,ID PELANGGAN,NAMA PELANGGAN,ID PLN,TELEPON,ALAMAT,WILAYAH,KP,KATEGORI PA,STATUS\n",
     "text/csv");
 });
 $("btnSample").addEventListener("click", sampleData);

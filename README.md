@@ -18,7 +18,7 @@ Catatan jujur: prototipe ini masih statis tanpa server/database, jadi login-nya 
 Buka `index.html` di browser (klik dua kali file-nya). Tidak perlu server/hosting dan tidak perlu install apa pun. Koneksi internet hanya dibutuhkan untuk memuat pustaka pembaca Excel (SheetJS) dari CDN; file CSV tetap bisa dibaca dengan parser bawaan bila CDN tidak terjangkau.
 
 1. Login dengan satu akun admin (buat dulu nama pengguna dan kata sandinya pada pembukaan pertama).
-2. Upload file Excel/CSV data PA (kolom sama seperti template IDMS: NO PA, ID PELANGGAN, NAMA PELANGGAN, ID PLN, TELEPON, ALAMAT, WILAYAH, KP, TANGGAL PA, CATATAN, LATITUDE, LONGITUDE, KATEGORI PA, STATUS). Tombol **Unduh Template CSV** menyediakan formatnya, dan **Isi Data Contoh** mengisi 35 data dummy untuk coba-coba.
+2. Upload file Excel/CSV data PA dengan kolom: NO PA, ID PELANGGAN, NAMA PELANGGAN, ID PLN, TELEPON, ALAMAT, WILAYAH, KP, KATEGORI PA, STATUS. File lama yang masih mempunyai kolom TANGGAL PA, CATATAN, LATITUDE, dan LONGITUDE tetap bisa dibaca; keempat kolom itu diabaikan. Tombol **Download CSV Template** menyediakan formatnya, dan **Load Sample Data** mengisi 35 data dummy untuk coba-coba.
 3. Saring data pakai pencarian, KP, status plan, atau kategori. Tabel menampilkan 20 PA per halaman.
 4. Centang PA yang mau di-plan — PA terkumpul di langkah 3 dan bisa dikeluarkan lagi satu-satu lewat tombol ✕.
 5. (Opsional) Isi satu nama petugas. Semua PA di batch untuk petugas itu, tanpa dibagi rata.
