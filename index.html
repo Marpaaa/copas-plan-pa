@@ -140,14 +140,6 @@
   .batch-item .x:hover{background:#fbd9d9}
   label.lbl{font-size:14px;font-weight:700;display:block;margin:18px 0 6px}
   .hint{color:var(--muted);font-size:13px;margin:6px 0 0}
-  #officers{min-height:70px;resize:vertical}
-  .dist{display:grid;gap:8px;margin-top:12px}
-  .dist-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:13px;padding:11px 14px;background:#fbfdff;animation:fadeUp .35s both}
-  .dist-row .who{min-width:0}
-  .dist-row .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dist-row .track{flex:1;height:7px;border-radius:99px;background:#e8eff6;overflow:hidden;min-width:40px}
-  .dist-row .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#00a35f,var(--energy));transition:width .5s}
-  .dist-row .cnt{color:var(--muted);font-weight:700;white-space:nowrap}
   .actions{display:grid;gap:10px;margin-top:18px}
   .checkline{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13.5px;margin-top:14px;cursor:pointer}
   .checkline input{margin-top:3px}
@@ -182,7 +174,7 @@
       <p>Bikin plan deaktivasi, salin format reminder, tempel ke WhatsApp. Plan ulang selalu pakai konfirmasi.</p>
       <ul class="login-steps">
         <li><span class="dot">1</span> Upload data PA dari template IDMS</li>
-        <li><span class="dot">2</span> Centang PA, bagi rata per petugas</li>
+        <li><span class="dot">2</span> Centang PA, isi nama petugas</li>
         <li><span class="dot">3</span> Salin ke WhatsApp, tanda anti-dobel</li>
       </ul>
     </div>
@@ -308,10 +300,9 @@
         <div id="batchList"></div>
         <div class="empty" id="batchEmpty">Belum ada PA dipilih.<br>Centang dulu PA-nya di langkah 2.</div>
 
-        <label class="lbl" for="officers">Nama petugas <span style="color:var(--muted);font-weight:400">(opsional, satu nama per baris)</span></label>
-        <textarea id="officers" placeholder="Petugas Satu&#10;Petugas Dua"></textarea>
-        <p class="hint">Kalau diisi, PA dibagi rata bergiliran dan bisa disalin per petugas.</p>
-        <div class="dist" id="dist"></div>
+        <label class="lbl" for="officer">Nama petugas <span style="color:var(--muted);font-weight:400">(opsional, satu nama)</span></label>
+        <input type="text" id="officer" placeholder="Mis. Diki" autocomplete="off">
+        <p class="hint">Semua PA di batch untuk petugas ini, tanpa dibagi rata. Judul plan otomatis: PLAN KOTA tanggal hari ini (NAMA PETUGAS), nama kota dari wilayah PA dan nama petugas selalu kapital. Kalau nama petugas dikosongkan, judul plan tanpa nama petugas.</p>
 
         <div class="actions">
           <button class="btn energy big" id="btnCopyAll">Salin Semua PA di Batch</button>
@@ -383,9 +374,9 @@ let unlocked = false;
 function load(){
   try{
     const raw = localStorage.getItem(KEY);
-    if(raw){ const s = JSON.parse(raw); return {pa:s.pa||[], history:s.history||[], officers:s.officers||""}; }
+    if(raw){ const s = JSON.parse(raw); return {pa:s.pa||[], history:s.history||[], officer:s.officer || String(s.officers||"").split("\n")[0].trim()}; }
   }catch(e){}
-  return {pa:[], history:[], officers:""};
+  return {pa:[], history:[], officer:""};
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 const $ = id => document.getElementById(id);
@@ -472,7 +463,7 @@ function unlock(){
   $("currentUser").textContent = auth && auth.username ? auth.username : "";
   $("loginScreen").style.display = "none";
   $("appScreen").style.display = "block";
-  $("officers").value = state.officers || "";
+  $("officer").value = state.officer || "";
   render();
 }
 function lock(){
@@ -553,7 +544,36 @@ function paBlock(p){
           "Alamat", p.alamat || "-"].join("\n");
 }
 const batchPa = () => state.pa.filter(p => batch.has(p.noPa));
-const buildText = list => list.map(paBlock).join("\n\n");
+const officerName = () => $("officer").value.trim();
+function planDate(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  return pad(d.getDate()) + "/" + pad(d.getMonth()+1) + "/" + d.getFullYear();
+}
+const planCity = p => String(p.wilayah || p.kp || "").trim().toUpperCase();
+/* Judul plan: PLAN KOTA dd/mm/yyyy (PETUGAS), tanggal hari saat menyalin,
+   kota dari wilayah PA (kosong: KP), petugas selalu kapital.
+   Batch campuran beberapa kota dikelompokkan per kota, masing-masing
+   dengan judulnya sendiri. petugasOf boleh string atau fungsi per PA
+   (untuk salin lagi dari riwayat lama). */
+function buildText(list, petugasOf){
+  if(!list.length) return "";
+  const tanggal = planDate();
+  const groups = new Map();
+  list.forEach(p=>{
+    const petugas = String(typeof petugasOf === "function" ? (petugasOf(p) || "")
+      : (petugasOf === undefined ? officerName() : (petugasOf || ""))).trim().toUpperCase();
+    const kota = planCity(p);
+    const key = kota + "|" + petugas;
+    if(!groups.has(key)) groups.set(key, {kota, petugas, items:[]});
+    groups.get(key).items.push(p);
+  });
+  return [...groups.values()].map(g=>{
+    const judul = "PLAN" + (g.kota ? " " + g.kota : "") + " " + tanggal +
+      (g.petugas ? " (" + g.petugas + ")" : "");
+    return judul + "\n\n" + g.items.map(paBlock).join("\n\n");
+  }).join("\n\n");
+}
 
 async function copyText(text, label){
   if(!text){ toast("Tidak ada PA untuk disalin."); return false; }
@@ -567,33 +587,21 @@ async function copyText(text, label){
   return true;
 }
 
-/* ---------- petugas & pembagian ---------- */
-const officerNames = () => $("officers").value.split("\n").map(s=>s.trim()).filter(Boolean);
-function distribution(){
-  const names = officerNames(), list = batchPa();
-  if(!names.length) return [];
-  return names.map((name,i)=>({name, items:list.filter((_,j)=>j % names.length === i)}));
-}
-
 /* ---------- tandai & riwayat ---------- */
-function markPlanned(items, petugasOf){
+function markPlanned(items){
   if(!items.length) return;
   const now = new Date();
+  const petugas = officerName();
   const detail = items.map(p=>{
     p.plannedAt = now.toISOString();
-    p.plannedTo = petugasOf ? (petugasOf(p) || "") : "";
-    return {noPa:p.noPa, petugas:p.plannedTo};
+    p.plannedTo = petugas;
+    return {noPa:p.noPa, petugas};
   });
   state.history.unshift({id:Date.now(), at:now.toISOString(), total:items.length, detail});
   save();
 }
-function autoMarkIfChecked(items, petugasOf){
-  if($("chkAutoMark").checked && items.length){ markPlanned(items, petugasOf); render(); }
-}
-function petugasMap(){
-  const map = {};
-  distribution().forEach(d=>d.items.forEach(p=>map[p.noPa]=d.name));
-  return p => map[p.noPa] || "";
+function autoMarkIfChecked(items){
+  if($("chkAutoMark").checked && items.length){ markPlanned(items); render(); }
 }
 /* PA yang sudah pernah di-plan boleh di-plan lagi, cukup konfirmasi.
    PA yang belum pernah di-plan tidak memicu dialog ini. */
@@ -693,21 +701,6 @@ function renderBatch(){
     b.addEventListener("click", ()=>{ batch.delete(b.dataset.remove); render(); });
   });
 
-  const dist = distribution();
-  const maxItems = Math.max(1, ...dist.map(d=>d.items.length));
-  $("dist").innerHTML = dist.map((d,i)=>`
-    <div class="dist-row"><div class="who"><b>${esc(d.name)}</b></div>
-      <div class="track"><i style="width:${Math.round(d.items.length/maxItems*100)}%"></i></div>
-      <span class="cnt">${d.items.length} PA</span>
-      <button class="btn small primary" data-copy-officer="${i}" ${d.items.length?"":"disabled"}>Salin</button></div>`).join("");
-  document.querySelectorAll("[data-copy-officer]").forEach(b=>{
-    b.addEventListener("click", async ()=>{
-      const d = distribution()[Number(b.dataset.copyOfficer)];
-      if(!confirmReplan(d.items)) return;
-      if(await copyText(buildText(d.items), "Plan " + d.name)) autoMarkIfChecked(d.items, ()=>d.name);
-    });
-  });
-
   $("btnCopyAll").disabled = !list.length;
   $("btnPreview").disabled = !list.length;
   $("btnMark").disabled = !list.length;
@@ -732,7 +725,9 @@ function renderHistory(){
       const h = state.history.find(x=>x.id === Number(b.dataset.histCopy));
       const items = h.detail.map(d=>state.pa.find(p=>p.noPa===d.noPa)).filter(Boolean);
       if(!confirmReplan(items)) return;
-      copyText(buildText(items), "Riwayat plan");
+      const tercatat = {};
+      h.detail.forEach(d=>{ tercatat[d.noPa] = d.petugas || ""; });
+      copyText(buildText(items, p=>tercatat[p.noPa]), "Riwayat plan");
     });
   });
   document.querySelectorAll("[data-hist-del]").forEach(b=>{
@@ -863,12 +858,12 @@ $("btnSelectPage").addEventListener("click", ()=>{
 $("btnSelectAll").addEventListener("click", ()=>{ filtered().forEach(p=>batch.add(p.noPa)); render(); });
 $("btnClearSel").addEventListener("click", ()=>{ batch.clear(); render(); });
 
-$("officers").addEventListener("input", ()=>{ state.officers = $("officers").value; save(); renderBatch(); });
+$("officer").addEventListener("input", ()=>{ state.officer = $("officer").value; save(); });
 
 $("btnCopyAll").addEventListener("click", async ()=>{
   const list = batchPa();
   if(!confirmReplan(list)) return;
-  if(await copyText(buildText(list), list.length + " PA")) autoMarkIfChecked(list, petugasMap());
+  if(await copyText(buildText(list), list.length + " PA")) autoMarkIfChecked(list);
 });
 $("btnPreview").addEventListener("click", ()=>{
   $("previewText").value = buildText(batchPa());
@@ -879,13 +874,13 @@ $("btnCopyPreview").addEventListener("click", async ()=>{
   const list = batchPa();
   if(!confirmReplan(list)) return;
   if(await copyText($("previewText").value, list.length + " PA")){
-    $("dlgPreview").close(); autoMarkIfChecked(list, petugasMap());
+    $("dlgPreview").close(); autoMarkIfChecked(list);
   }
 });
 $("btnMark").addEventListener("click", ()=>{
   const list = batchPa();
   if(!confirmReplan(list)) return;
-  markPlanned(list, petugasMap());
+  markPlanned(list);
   batch.clear(); render();
   toast(list.length + " PA ditandai sudah di-plan dan masuk riwayat.");
 });
@@ -906,8 +901,8 @@ $("importInput").addEventListener("change", async ()=>{
   try{
     const s = JSON.parse(await f.text());
     if(!Array.isArray(s.pa)) throw new Error("format tidak dikenal");
-    state = {pa:s.pa, history:s.history||[], officers:s.officers||""};
-    $("officers").value = state.officers;
+    state = {pa:s.pa, history:s.history||[], officer:s.officer || String(s.officers||"").split("\n")[0].trim()};
+    $("officer").value = state.officer;
     batch.clear(); save(); page = 1; render();
     toast("Cadangan dipulihkan: " + state.pa.length + " PA.");
   }catch(e){ toast("Gagal memulihkan cadangan: " + e.message); }
@@ -915,7 +910,7 @@ $("importInput").addEventListener("change", async ()=>{
 });
 $("btnWipe").addEventListener("click", ()=>{
   if(!confirm("Hapus SEMUA data PA dan riwayat plan di browser ini? Tindakan ini tidak bisa dibatalkan.")) return;
-  state = {pa:[], history:[], officers:state.officers};
+  state = {pa:[], history:[], officer:state.officer};
   batch.clear(); save(); page = 1; render(); toast("Semua data dihapus.");
 });
 $("btnResetMarks").addEventListener("click", ()=>{

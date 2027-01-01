@@ -21,8 +21,8 @@ Buka `index.html` di browser (klik dua kali file-nya). Tidak perlu server/hostin
 2. Upload file Excel/CSV data PA (kolom sama seperti template IDMS: NO PA, ID PELANGGAN, NAMA PELANGGAN, ID PLN, TELEPON, ALAMAT, WILAYAH, KP, TANGGAL PA, CATATAN, LATITUDE, LONGITUDE, KATEGORI PA, STATUS). Tombol **Unduh Template CSV** menyediakan formatnya, dan **Isi Data Contoh** mengisi 35 data dummy untuk coba-coba.
 3. Saring data pakai pencarian, KP, status plan, atau kategori. Tabel menampilkan 20 PA per halaman.
 4. Centang PA yang mau di-plan — PA terkumpul di langkah 3 dan bisa dikeluarkan lagi satu-satu lewat tombol ✕.
-5. (Opsional) Isi nama petugas, satu nama per baris. PA di batch dibagi rata bergiliran, tampil dengan bar proporsi, dan bisa disalin per petugas.
-6. Klik **Salin Semua PA di Batch** (atau Salin per petugas), lalu tempel ke WhatsApp. Format teksnya persis format reminder IDMS.
+5. (Opsional) Isi satu nama petugas. Semua PA di batch untuk petugas itu, tanpa dibagi rata.
+6. Klik **Salin Semua PA di Batch**, lalu tempel ke WhatsApp. Teks diawali judul plan otomatis, misalnya `PLAN CIAMIS 27/11/2026 (DIKI)`: nama kota dari wilayah PA (kalau wilayah kosong, dari KP), tanggal adalah hari saat menyalin (format dd/mm/yyyy), dan nama petugas selalu kapital walau diketik huruf kecil. Kalau nama petugas dikosongkan, judul plan tanpa nama petugas. Batch yang berisi beberapa kota dikelompokkan per kota, masing-masing dengan judul plannya sendiri. Blok PA di bawah judul formatnya persis format reminder IDMS.
 7. Setelah menyalin, PA otomatis ditandai sudah di-plan dan dicatat di **Riwayat Plan**. Perilaku ini bisa dimatikan lewat kotak centang di bawah langkah 3.
 8. PA yang sudah pernah di-plan **tetap boleh di-plan lagi**. Saat menyalin atau menandai batch yang berisi PA seperti itu, aplikasi menampilkan dialog konfirmasi yang menyebut berapa PA yang sudah pernah di-plan beserta contoh No PA-nya; pilih lanjut untuk meneruskan (plan ulang tercatat di riwayat) atau batal untuk membatalkan. PA yang belum pernah di-plan tidak memicu konfirmasi. Tanda dan filter sudah di-plan tetap ada sebagai informasi, bukan penghalang.
 
