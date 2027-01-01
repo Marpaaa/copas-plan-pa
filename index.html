@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -170,38 +170,38 @@
         <div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z" fill="#fff"/></svg></div>
         <div class="name"><b>Deactivation Planner</b><span>PLN Icon Plus</span></div>
       </div>
-      <h1>Plan PA rapi,<br>salin, <em>kirim.</em></h1>
-      <p>Bikin plan deaktivasi, salin format reminder, tempel ke WhatsApp. Plan ulang selalu pakai konfirmasi.</p>
+      <h1>Plan it. Copy it.<br><em>Send it.</em></h1>
+      <p>Build a deactivation plan, copy the reminder format, paste it into WhatsApp. Re-planning always asks first.</p>
       <ul class="login-steps">
-        <li><span class="dot">1</span> Upload data PA dari template IDMS</li>
-        <li><span class="dot">2</span> Centang PA, isi nama petugas</li>
-        <li><span class="dot">3</span> Salin ke WhatsApp, tanda anti-dobel</li>
+        <li><span class="dot">1</span> Upload PA data from the IDMS template</li>
+        <li><span class="dot">2</span> Pick the PA, add the officer name</li>
+        <li><span class="dot">3</span> Copy to WhatsApp, duplicate-safe marks</li>
       </ul>
     </div>
     <div class="login-form">
-      <h2 id="loginTitle">Masuk</h2>
-      <p class="sub" id="loginSub">Masuk dengan satu akun admin untuk membuka data PA.</p>
+      <h2 id="loginTitle">Sign in</h2>
+      <p class="sub" id="loginSub">Sign in with the single admin account to open the PA data.</p>
       <div class="login-error" id="loginError"></div>
       <form id="loginForm" autocomplete="off">
         <div class="field">
-          <label for="loginUser">Nama pengguna</label>
+          <label for="loginUser">Username</label>
           <input type="text" id="loginUser" autocomplete="username" required>
         </div>
         <div class="field">
-          <label for="loginPass" id="loginPassLabel">Kata sandi</label>
+          <label for="loginPass" id="loginPassLabel">Password</label>
           <input type="password" id="loginPass" autocomplete="current-password" required>
         </div>
         <div class="field" id="confirmField" hidden>
-          <label for="loginPass2">Ulangi kata sandi</label>
+          <label for="loginPass2">Repeat password</label>
           <input type="password" id="loginPass2" autocomplete="new-password">
         </div>
-        <button class="btn primary big" type="submit" id="btnLogin">Masuk</button>
+        <button class="btn primary big" type="submit" id="btnLogin">Sign in</button>
       </form>
     </div>
   </div>
 </div>
 
-<!-- ================= APLIKASI ================= -->
+<!-- ================= APP ================= -->
 <div id="appScreen">
   <header class="topbar">
     <div class="topbar-in">
@@ -211,149 +211,149 @@
       </div>
       <div class="spacer"></div>
       <span id="currentUser" style="font-weight:700;font-size:14px"></span>
-      <button class="btn small" id="btnChangePass">Ganti Kata Sandi</button>
-      <button class="btn small" id="btnLogout">Keluar</button>
+      <button class="btn small" id="btnChangePass">Change Password</button>
+      <button class="btn small" id="btnLogout">Sign Out</button>
     </div>
   </header>
 
   <div class="wrap">
-    <p class="lede anim">Bikin plan PA, salin, tempel ke WhatsApp. Tiga langkah, selesai.</p>
+    <p class="lede anim">Build the plan, copy it, paste it into WhatsApp. Three steps, done.</p>
 
     <div class="stats">
       <div class="stat anim d1"><div class="lbl">Total PA</div><div class="num" id="stTotal">0</div><div class="bar"><i id="barTotal" style="width:100%"></i></div></div>
-      <div class="stat amber anim d2"><div class="lbl">Belum di-plan</div><div class="num" id="stWait">0</div><div class="bar"><i id="barWait" style="width:0%"></i></div></div>
-      <div class="stat green anim d3"><div class="lbl">Sudah di-plan</div><div class="num" id="stDone">0</div><div class="bar"><i id="barDone" style="width:0%"></i></div></div>
-      <div class="stat anim d4"><div class="lbl">Di batch</div><div class="num" id="stBatch">0</div><div class="bar"><i id="barBatch" style="width:0%"></i></div></div>
+      <div class="stat amber anim d2"><div class="lbl">Not planned yet</div><div class="num" id="stWait">0</div><div class="bar"><i id="barWait" style="width:0%"></i></div></div>
+      <div class="stat green anim d3"><div class="lbl">Planned</div><div class="num" id="stDone">0</div><div class="bar"><i id="barDone" style="width:0%"></i></div></div>
+      <div class="stat anim d4"><div class="lbl">In batch</div><div class="num" id="stBatch">0</div><div class="bar"><i id="barBatch" style="width:0%"></i></div></div>
     </div>
 
     <div class="tabs anim d2">
-      <button class="tab active" id="tabData">Buat Plan</button>
-      <button class="tab" id="tabHist">Riwayat Plan</button>
+      <button class="tab active" id="tabData">Create Plan</button>
+      <button class="tab" id="tabHist">Plan History</button>
     </div>
 
     <div id="viewData">
       <section class="anim d2">
         <div class="step"><div class="n">1</div><div>
-          <h2>Upload data PA</h2>
-          <p>File Excel/CSV dengan kolom template IDMS. Data hanya tersimpan di browser ini.</p>
+          <h2>Upload PA data</h2>
+          <p>Excel/CSV file with the IDMS template columns. Data stays in this browser only.</p>
         </div></div>
-        <div class="drop" id="drop">Tarik file ke sini, atau <b>klik untuk memilih file</b>
+        <div class="drop" id="drop">Drag a file here, or <b>click to choose a file</b>
           <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
         </div>
         <details>
-          <summary>Pilihan lain</summary>
+          <summary>More options</summary>
           <div class="toolbar">
-            <button class="btn small" id="btnTemplate">Unduh Template CSV</button>
-            <button class="btn small" id="btnSample">Isi Data Contoh</button>
-            <button class="btn small" id="btnExport">Cadangkan Data</button>
-            <button class="btn small" id="btnImport">Pulihkan Cadangan</button>
+            <button class="btn small" id="btnTemplate">Download CSV Template</button>
+            <button class="btn small" id="btnSample">Load Sample Data</button>
+            <button class="btn small" id="btnExport">Back Up Data</button>
+            <button class="btn small" id="btnImport">Restore Backup</button>
             <input type="file" id="importInput" accept=".json" hidden>
-            <button class="btn small danger" id="btnWipe">Hapus Semua Data</button>
+            <button class="btn small danger" id="btnWipe">Delete All Data</button>
           </div>
         </details>
       </section>
 
       <section class="anim d3">
         <div class="step"><div class="n">2</div><div>
-          <h2>Pilih PA yang mau di-plan</h2>
-          <p>Centang PA-nya, nanti terkumpul di langkah 3.</p>
+          <h2>Pick the PA to plan</h2>
+          <p>Tick the PA and they will collect in step 3.</p>
         </div></div>
         <div class="filters">
-          <input type="search" id="fSearch" placeholder="Cari No PA, nama, alamat…">
-          <select id="fKp"><option value="">Semua KP</option></select>
+          <input type="search" id="fSearch" placeholder="Search PA no., name, address…">
+          <select id="fKp"><option value="">All KP</option></select>
           <select id="fStatus">
-            <option value="">Semua status</option>
-            <option value="wait">Belum di-plan</option>
-            <option value="done">Sudah di-plan</option>
+            <option value="">All statuses</option>
+            <option value="wait">Not planned yet</option>
+            <option value="done">Planned</option>
           </select>
           <select id="fKategori">
-            <option value="">Semua kategori</option>
-            <option value="Prioritas">Prioritas</option>
+            <option value="">All categories</option>
+            <option value="Prioritas">Priority</option>
             <option value="All">All</option>
           </select>
         </div>
         <div class="toolbar">
-          <button class="btn small" id="btnSelectPage">Centang Halaman Ini</button>
-          <button class="btn small" id="btnSelectAll">Centang Semua Hasil Filter</button>
-          <button class="btn small" id="btnClearSel">Kosongkan Pilihan</button>
+          <button class="btn small" id="btnSelectPage">Select This Page</button>
+          <button class="btn small" id="btnSelectAll">Select All Filtered</button>
+          <button class="btn small" id="btnClearSel">Clear Selection</button>
           <span id="selInfo" class="hint" style="margin:0"></span>
         </div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th style="width:34px"></th><th>PA</th><th>Pelanggan</th><th>KP</th><th>Status</th></tr></thead>
+            <thead><tr><th style="width:34px"></th><th>PA</th><th>Customer</th><th>KP</th><th>Status</th></tr></thead>
             <tbody id="tbody"></tbody>
           </table>
-          <div class="empty" id="emptyState">Belum ada data PA.<br>Upload file di langkah 1, atau buka “Pilihan lain” lalu klik Isi Data Contoh.</div>
+          <div class="empty" id="emptyState">No PA data yet.<br>Upload a file in step 1, or open “More options” and click Load Sample Data.</div>
         </div>
         <div class="pager">
-          <button class="btn small" id="btnPrev">‹ Sebelumnya</button>
+          <button class="btn small" id="btnPrev">‹ Previous</button>
           <span id="pageInfo"></span>
-          <button class="btn small" id="btnNext">Berikutnya ›</button>
+          <button class="btn small" id="btnNext">Next ›</button>
         </div>
       </section>
 
       <section class="anim d4">
         <div class="step"><div class="n">3</div><div>
-          <h2>Salin dan kirim ke WhatsApp</h2>
-          <p>Formatnya persis reminder IDMS, tinggal tempel.</p>
+          <h2>Copy and send to WhatsApp</h2>
+          <p>Exact IDMS reminder format, ready to paste.</p>
         </div></div>
         <div id="batchList"></div>
-        <div class="empty" id="batchEmpty">Belum ada PA dipilih.<br>Centang dulu PA-nya di langkah 2.</div>
+        <div class="empty" id="batchEmpty">No PA selected yet.<br>Tick some PA in step 2 first.</div>
 
-        <label class="lbl" for="officer">Nama petugas <span style="color:var(--muted);font-weight:400">(opsional, satu nama)</span></label>
-        <input type="text" id="officer" placeholder="Mis. Diki" autocomplete="off">
-        <p class="hint">Semua PA di batch untuk petugas ini, tanpa dibagi rata. Judul plan otomatis: PLAN KOTA tanggal hari ini (NAMA PETUGAS), nama kota dari wilayah PA dan nama petugas selalu kapital. Kalau nama petugas dikosongkan, judul plan tanpa nama petugas.</p>
+        <label class="lbl" for="officer">Officer name <span style="color:var(--muted);font-weight:400">(optional, one name)</span></label>
+        <input type="text" id="officer" placeholder="e.g. Diki" autocomplete="off">
+        <p class="hint">Every PA in the batch goes to this officer, no splitting. The plan title is automatic: PLAN CITY today's date (OFFICER NAME), with the city from the PA area and the officer name always in capitals. Leave the officer blank for a title without a name.</p>
 
         <div class="actions">
-          <button class="btn energy big" id="btnCopyAll">Salin Semua PA di Batch</button>
-          <button class="btn big" id="btnPreview">Lihat Pratinjau Teks</button>
-          <button class="btn big" id="btnMark">Tandai Sudah Di-plan Saja</button>
+          <button class="btn energy big" id="btnCopyAll">Copy All PA in Batch</button>
+          <button class="btn big" id="btnPreview">Preview Text</button>
+          <button class="btn big" id="btnMark">Just Mark as Planned</button>
         </div>
         <label class="checkline"><input type="checkbox" id="chkAutoMark" checked>
-          <span>Setelah menyalin, langsung tandai PA sebagai sudah di-plan dan simpan ke riwayat. PA yang sudah pernah di-plan tetap boleh di-plan lagi, tapi akan diminta konfirmasi dulu.</span></label>
+          <span>After copying, mark the PA as planned and save them to history. Already-planned PA can be planned again, but you will be asked to confirm first.</span></label>
       </section>
     </div>
 
     <section id="viewHist" hidden>
       <div class="step"><div class="n">↺</div><div>
-        <h2>Riwayat Plan</h2>
-        <p>Plan yang sudah pernah disalin/ditandai.</p>
+        <h2>Plan History</h2>
+        <p>Plans you have already copied or marked.</p>
       </div></div>
       <div id="histList"></div>
-      <div class="empty" id="histEmpty">Belum ada riwayat plan.</div>
+      <div class="empty" id="histEmpty">No plan history yet.</div>
       <details>
-        <summary>Pilihan lain</summary>
+        <summary>More options</summary>
         <div class="toolbar">
-          <button class="btn small" id="btnResetMarks">Reset Tanda Sudah Di-plan</button>
-          <button class="btn small danger" id="btnClearHist">Hapus Semua Riwayat</button>
+          <button class="btn small" id="btnResetMarks">Reset Planned Marks</button>
+          <button class="btn small danger" id="btnClearHist">Delete All History</button>
         </div>
       </details>
     </section>
 
-    <footer>Data hanya tersimpan di browser perangkat ini dan terkunci satu akun admin.<br>Cadangkan berkala lewat “Pilihan lain” di langkah 1.</footer>
+    <footer>Data lives only in this device's browser, locked behind one admin account.<br>Back it up regularly from “More options” in step 1.</footer>
   </div>
 </div>
 
 <dialog id="dlgPreview">
-  <div class="dlg-head"><h3>Pratinjau Teks WhatsApp</h3><button id="dlgClose">✕</button></div>
+  <div class="dlg-head"><h3>WhatsApp Text Preview</h3><button id="dlgClose">✕</button></div>
   <div class="dlg-body">
     <textarea id="previewText" readonly></textarea>
-    <div class="actions"><button class="btn energy big" id="btnCopyPreview">Salin Teks Ini</button></div>
+    <div class="actions"><button class="btn energy big" id="btnCopyPreview">Copy This Text</button></div>
   </div>
 </dialog>
 
 <dialog id="dlgPass">
-  <div class="dlg-head"><h3>Ganti Kata Sandi</h3><button id="dlgPassClose">✕</button></div>
+  <div class="dlg-head"><h3>Change Password</h3><button id="dlgPassClose">✕</button></div>
   <div class="dlg-body">
     <div class="login-error" id="passError"></div>
     <form id="passForm" autocomplete="off">
-      <div class="field"><label for="passOld">Kata sandi sekarang</label>
+      <div class="field"><label for="passOld">Current password</label>
         <input type="password" id="passOld" autocomplete="current-password" required></div>
-      <div class="field"><label for="passNew">Kata sandi baru</label>
+      <div class="field"><label for="passNew">New password</label>
         <input type="password" id="passNew" autocomplete="new-password" required></div>
-      <div class="field"><label for="passNew2">Ulangi kata sandi baru</label>
+      <div class="field"><label for="passNew2">Repeat new password</label>
         <input type="password" id="passNew2" autocomplete="new-password" required></div>
-      <div class="actions"><button class="btn primary big" type="submit" id="btnSavePass">Simpan Kata Sandi Baru</button></div>
+      <div class="actions"><button class="btn primary big" type="submit" id="btnSavePass">Save New Password</button></div>
     </form>
   </div>
 </dialog>
@@ -435,20 +435,20 @@ function setupLoginScreen(){
   const firstTime = !auth;                 // belum ada akun sama sekali
   const legacy = !!auth && !auth.username;  // versi lama: hanya kata sandi
   if(firstTime){
-    $("loginTitle").textContent = "Buat akun admin";
-    $("loginSub").textContent = "Pertama kali dibuka di browser ini. Buat satu akun admin untuk mengunci data PA. Hanya ada satu akun, tidak ada pendaftaran akun lain.";
-    $("loginPassLabel").textContent = "Kata sandi";
-    $("btnLogin").textContent = "Buat Akun dan Masuk";
+    $("loginTitle").textContent = "Create admin account";
+    $("loginSub").textContent = "First time in this browser. Create the single admin account that locks the PA data. One account only, no extra sign-ups.";
+    $("loginPassLabel").textContent = "Password";
+    $("btnLogin").textContent = "Create Account and Sign In";
   }else if(legacy){
-    $("loginTitle").textContent = "Lengkapi akun admin";
-    $("loginSub").textContent = "Akun lama di browser ini belum punya nama pengguna. Isi nama pengguna dan kata sandi yang sekarang, data PA dan riwayat tetap utuh.";
-    $("loginPassLabel").textContent = "Kata sandi sekarang";
-    $("btnLogin").textContent = "Simpan Akun dan Masuk";
+    $("loginTitle").textContent = "Complete admin account";
+    $("loginSub").textContent = "The existing account in this browser has no username yet. Enter a username and your current password; PA data and history stay intact.";
+    $("loginPassLabel").textContent = "Current password";
+    $("btnLogin").textContent = "Save Account and Sign In";
   }else{
-    $("loginTitle").textContent = "Masuk";
-    $("loginSub").textContent = "Masuk dengan satu akun admin untuk membuka data PA.";
-    $("loginPassLabel").textContent = "Kata sandi";
-    $("btnLogin").textContent = "Masuk";
+    $("loginTitle").textContent = "Sign in";
+    $("loginSub").textContent = "Sign in with the single admin account to open the PA data.";
+    $("loginPassLabel").textContent = "Password";
+    $("btnLogin").textContent = "Sign in";
   }
   $("loginPass").autocomplete = firstTime ? "new-password" : "current-password";
   $("confirmField").hidden = !firstTime;
@@ -481,32 +481,32 @@ $("loginForm").addEventListener("submit", async e=>{
   const btn = $("btnLogin");
   btn.disabled = true;
   const label = btn.textContent;
-  btn.innerHTML = '<span class="spinner"></span> Memeriksa…';
+  btn.innerHTML = '<span class="spinner"></span> Checking…';
   try{
     const auth = getAuth();
-    if(username.length < 3) throw new Error("Nama pengguna minimal 3 karakter.");
+    if(username.length < 3) throw new Error("Username must be at least 3 characters.");
     if(!auth){
-      if(pass.length < 6) throw new Error("Kata sandi minimal 6 karakter.");
-      if(pass !== $("loginPass2").value) throw new Error("Ulangi kata sandi tidak sama.");
+      if(pass.length < 6) throw new Error("Password must be at least 6 characters.");
+      if(pass !== $("loginPass2").value) throw new Error("Repeated password does not match.");
       await setAccount(username, pass);
       unlock();
-      toast("Akun admin dibuat. Selamat datang, " + username + ".");
+      toast("Admin account created. Welcome, " + username + ".");
     }else if(!auth.username){
-      if(!(await checkPassword(pass))) throw new Error("Kata sandi sekarang salah. Coba lagi.");
+      if(!(await checkPassword(pass))) throw new Error("Current password is wrong. Try again.");
       await setAccount(username, pass);
       unlock();
-      toast("Akun admin dilengkapi. Data PA tetap utuh.");
+      toast("Admin account completed. PA data is intact.");
     }else{
-      if(!(await checkCredentials(username, pass))) throw new Error("Nama pengguna atau kata sandi salah. Coba lagi.");
+      if(!(await checkCredentials(username, pass))) throw new Error("Wrong username or password. Try again.");
       unlock();
     }
   }catch(err){
-    showLoginError(err.message || "Gagal masuk.");
+    showLoginError(err.message || "Sign-in failed.");
   }finally{
     btn.disabled = false; btn.textContent = label;
   }
 });
-$("btnLogout").addEventListener("click", ()=>{ lock(); toast("Sudah keluar. Data PA terkunci."); });
+$("btnLogout").addEventListener("click", ()=>{ lock(); toast("Signed out. PA data is locked."); });
 $("btnChangePass").addEventListener("click", ()=>{
   $("passError").classList.remove("show");
   $("passForm").reset();
@@ -517,12 +517,12 @@ $("passForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const err = $("passError");
   try{
-    if(!(await checkPassword($("passOld").value))) throw new Error("Kata sandi sekarang salah.");
-    if($("passNew").value.length < 6) throw new Error("Kata sandi baru minimal 6 karakter.");
-    if($("passNew").value !== $("passNew2").value) throw new Error("Ulangi kata sandi baru tidak sama.");
+    if(!(await checkPassword($("passOld").value))) throw new Error("Current password is wrong.");
+    if($("passNew").value.length < 6) throw new Error("New password must be at least 6 characters.");
+    if($("passNew").value !== $("passNew2").value) throw new Error("Repeated new password does not match.");
     await setPassword($("passNew").value);
     $("dlgPass").close();
-    toast("Kata sandi berhasil diganti.");
+    toast("Password changed.");
   }catch(ex){
     err.textContent = ex.message; err.classList.add("show");
   }
@@ -576,14 +576,14 @@ function buildText(list, petugasOf){
 }
 
 async function copyText(text, label){
-  if(!text){ toast("Tidak ada PA untuk disalin."); return false; }
+  if(!text){ toast("No PA to copy."); return false; }
   try{ await navigator.clipboard.writeText(text); }
   catch(e){
     const ta = document.createElement("textarea");
     ta.value = text; document.body.appendChild(ta); ta.select();
     document.execCommand("copy"); ta.remove();
   }
-  toast(label + " tersalin. Tinggal tempel ke WhatsApp.");
+  toast(label + " copied. Paste it into WhatsApp.");
   return true;
 }
 
@@ -609,11 +609,11 @@ function confirmReplan(items){
   const sudah = items.filter(p=>p.plannedAt);
   if(!sudah.length) return true;
   const contoh = sudah.slice(0,5).map(p=>p.noPa).join(", ");
-  const sisa = sudah.length > 5 ? ", dan " + (sudah.length-5) + " PA lainnya" : "";
+  const sisa = sudah.length > 5 ? ", and " + (sudah.length-5) + " more PA" : "";
   return confirm(
-    sudah.length + " dari " + items.length + " PA sudah pernah di-plan sebelumnya.\n" +
-    "Contoh: " + contoh + sisa + ".\n\n" +
-    "Tetap lanjutkan plan ulang untuk PA tersebut?"
+    sudah.length + " of " + items.length + " PA have been planned before.\n" +
+    "For example: " + contoh + sisa + ".\n\n" +
+    "Re-plan those PA anyway?"
   );
 }
 
@@ -633,25 +633,25 @@ function filtered(){
     return true;
   });
 }
-const fmtDate = iso => iso ? new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+const fmtDate = iso => iso ? new Date(iso).toLocaleString("en-US",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
 const pct = (n,d) => d ? Math.round(n/d*100) + "%" : "0%";
 
 function render(){
   if(!unlocked) return;
   const total = state.pa.length;
   const done = state.pa.filter(p=>p.plannedAt).length;
-  $("stTotal").textContent = total.toLocaleString("id-ID");
-  $("stWait").textContent = (total-done).toLocaleString("id-ID");
-  $("stDone").textContent = done.toLocaleString("id-ID");
-  $("stBatch").textContent = batch.size.toLocaleString("id-ID");
+  $("stTotal").textContent = total.toLocaleString("en-US");
+  $("stWait").textContent = (total-done).toLocaleString("en-US");
+  $("stDone").textContent = done.toLocaleString("en-US");
+  $("stBatch").textContent = batch.size.toLocaleString("en-US");
   $("barWait").style.width = pct(total-done, total);
   $("barDone").style.width = pct(done, total);
   $("barBatch").style.width = pct(batch.size, total);
-  $("selInfo").textContent = batch.size ? batch.size + " PA di batch" : "";
+  $("selInfo").textContent = batch.size ? batch.size + " PA in batch" : "";
 
   const kps = [...new Set(state.pa.map(p=>p.kp).filter(Boolean))].sort();
   const curKp = $("fKp").value;
-  $("fKp").innerHTML = '<option value="">Semua KP</option>' + kps.map(k=>`<option ${k===curKp?"selected":""}>${esc(k)}</option>`).join("");
+  $("fKp").innerHTML = '<option value="">All KP</option>' + kps.map(k=>`<option ${k===curKp?"selected":""}>${esc(k)}</option>`).join("");
 
   const rows = filtered();
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
@@ -665,14 +665,14 @@ function render(){
       <td>${esc(p.nama||"-")}<div class="addr">${esc(p.alamat||"")}</div></td>
       <td><span class="tag">${esc(p.kp||"-")}</span></td>
       <td>${p.plannedAt
-        ? `<span class="tag done">Sudah di-plan</span><div class="addr">${esc(fmtDate(p.plannedAt))}${p.plannedTo ? " · " + esc(p.plannedTo) : ""}</div>`
-        : '<span class="tag">Belum di-plan</span>'}</td>
+        ? `<span class="tag done">Planned</span><div class="addr">${esc(fmtDate(p.plannedAt))}${p.plannedTo ? " · " + esc(p.plannedTo) : ""}</div>`
+        : '<span class="tag">Not planned yet</span>'}</td>
     </tr>`).join("");
   $("emptyState").style.display = rows.length ? "none" : "block";
   $("emptyState").innerHTML = total
-    ? "Tidak ada PA yang cocok dengan pencarian/filter."
-    : 'Belum ada data PA.<br>Upload file di langkah 1, atau buka “Pilihan lain” lalu klik Isi Data Contoh.';
-  $("pageInfo").textContent = rows.length ? `Halaman ${page} dari ${pages} · ${rows.length.toLocaleString("id-ID")} PA` : "";
+    ? "No PA matches your search or filters."
+    : 'No PA data yet.<br>Upload a file in step 1, or open “More options” and click Load Sample Data.';
+  $("pageInfo").textContent = rows.length ? `Page ${page} of ${pages} · ${rows.length.toLocaleString("en-US")} PA` : "";
   $("btnPrev").disabled = page <= 1;
   $("btnNext").disabled = page >= pages;
 
@@ -695,7 +695,7 @@ function renderBatch(){
     <div class="batch-item">
       <div><b>${i+1}. ${esc(p.noPa)}</b> — ${esc(p.nama||"-")}${p.plannedAt ? ' <span class="tag done">Sudah pernah di-plan</span>' : ''}
         <div class="addr">${esc(p.kp||"")}${p.alamat ? " · " + esc(p.alamat) : ""}</div></div>
-      <button class="x" data-remove="${esc(p.noPa)}" title="Keluarkan dari batch">✕</button>
+      <button class="x" data-remove="${esc(p.noPa)}" title="Remove from batch">✕</button>
     </div>`).join("");
   document.querySelectorAll("[data-remove]").forEach(b=>{
     b.addEventListener("click", ()=>{ batch.delete(b.dataset.remove); render(); });
@@ -710,14 +710,14 @@ function renderHistory(){
   $("histEmpty").style.display = state.history.length ? "none" : "block";
   $("histList").innerHTML = state.history.map(h=>{
     const per = {};
-    h.detail.forEach(d=>{ const k = d.petugas || "Tanpa petugas"; per[k] = (per[k]||0)+1; });
+    h.detail.forEach(d=>{ const k = d.petugas || "No officer"; per[k] = (per[k]||0)+1; });
     const ringkas = Object.entries(per).map(([k,v])=>`${k}: ${v} PA`).join(" · ");
     return `<div class="hist-item">
-      <b>${h.total} PA di-plan</b> — ${esc(fmtDate(h.at))}
+      <b>${h.total} PA planned</b> — ${esc(fmtDate(h.at))}
       <div class="meta">${esc(ringkas)}<br>${esc(h.detail.map(d=>d.noPa).join(", "))}</div>
       <div style="margin-top:9px;display:flex;gap:8px">
-        <button class="btn small" data-hist-copy="${h.id}">Salin Lagi</button>
-        <button class="btn small danger" data-hist-del="${h.id}">Hapus Riwayat Ini</button>
+        <button class="btn small" data-hist-copy="${h.id}">Copy Again</button>
+        <button class="btn small danger" data-hist-del="${h.id}">Delete This Entry</button>
       </div></div>`;
   }).join("");
   document.querySelectorAll("[data-hist-copy]").forEach(b=>{
@@ -727,13 +727,13 @@ function renderHistory(){
       if(!confirmReplan(items)) return;
       const tercatat = {};
       h.detail.forEach(d=>{ tercatat[d.noPa] = d.petugas || ""; });
-      copyText(buildText(items, p=>tercatat[p.noPa]), "Riwayat plan");
+      copyText(buildText(items, p=>tercatat[p.noPa]), "Plan history");
     });
   });
   document.querySelectorAll("[data-hist-del]").forEach(b=>{
     b.addEventListener("click", ()=>{
       state.history = state.history.filter(x=>x.id !== Number(b.dataset.histDel));
-      save(); render(); toast("Riwayat dihapus.");
+      save(); render(); toast("History entry deleted.");
     });
   });
 }
@@ -757,7 +757,7 @@ function rowsToPa(rows){
       break;
     }
   }
-  if(headerIdx < 0) throw new Error("Kolom NO PA tidak ditemukan. Pastikan file memakai template yang benar.");
+  if(headerIdx < 0) throw new Error("NO PA column not found. Make sure the file uses the right template.");
   const out = [];
   for(let i=headerIdx+1;i<rows.length;i++){
     const r = rows[i]||[], p = {};
@@ -777,7 +777,7 @@ function mergePa(list){
     else{ state.pa.push(p); byNo.set(p.noPa,p); baru++; }
   });
   save(); page = 1; render();
-  toast(`Import selesai: ${baru} PA baru, ${ubah} PA diperbarui.`);
+  toast(`Import done: ${baru} new PA, ${ubah} PA updated.`);
 }
 function parseCsv(text){
   const rows = []; let row = [], cell = "", quoted = false;
@@ -806,9 +806,9 @@ async function handleFile(file){
       rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:""});
     }
     const list = rowsToPa(rows);
-    if(!list.length){ toast("File terbaca, tapi tidak ada baris PA-nya."); return; }
+    if(!list.length){ toast("File read, but it has no PA rows."); return; }
     mergePa(list);
-  }catch(e){ toast("Gagal membaca file: " + e.message); }
+  }catch(e){ toast("Could not read the file: " + e.message); }
 }
 
 /* ---------- data contoh (dummy) ---------- */
@@ -818,9 +818,9 @@ function sampleData(){
   for(let i=1;i<=35;i++){
     const [kp,jl] = kota[i % kota.length];
     list.push({
-      noPa:"PA-CONTOH-" + String(i).padStart(3,"0"),
+      noPa:"PA-SAMPLE-" + String(i).padStart(3,"0"),
       idPelanggan:"5" + String(1000000000 + i*137),
-      nama:"Pelanggan Contoh " + i,
+      nama:"Sample Customer " + i,
       idPln:"32" + String(100000000 + i*7919),
       telepon:"0812" + String(10000000 + i*12345),
       alamat:jl + " No. " + (i*3) + ", " + kp,
@@ -882,7 +882,7 @@ $("btnMark").addEventListener("click", ()=>{
   if(!confirmReplan(list)) return;
   markPlanned(list);
   batch.clear(); render();
-  toast(list.length + " PA ditandai sudah di-plan dan masuk riwayat.");
+  toast(list.length + " PA marked as planned and saved to history.");
 });
 
 $("btnTemplate").addEventListener("click", ()=>{
@@ -892,35 +892,35 @@ $("btnTemplate").addEventListener("click", ()=>{
 });
 $("btnSample").addEventListener("click", sampleData);
 $("btnExport").addEventListener("click", ()=>{
-  download("cadangan-deactivation-planner.json", JSON.stringify(state,null,2), "application/json");
-  toast("Cadangan data diunduh.");
+  download("backup-deactivation-planner.json", JSON.stringify(state,null,2), "application/json");
+  toast("Backup downloaded.");
 });
 $("btnImport").addEventListener("click", ()=>$("importInput").click());
 $("importInput").addEventListener("change", async ()=>{
   const f = $("importInput").files[0]; if(!f) return;
   try{
     const s = JSON.parse(await f.text());
-    if(!Array.isArray(s.pa)) throw new Error("format tidak dikenal");
+    if(!Array.isArray(s.pa)) throw new Error("unrecognized format");
     state = {pa:s.pa, history:s.history||[], officer:s.officer || String(s.officers||"").split("\n")[0].trim()};
     $("officer").value = state.officer;
     batch.clear(); save(); page = 1; render();
-    toast("Cadangan dipulihkan: " + state.pa.length + " PA.");
-  }catch(e){ toast("Gagal memulihkan cadangan: " + e.message); }
+    toast("Backup restored: " + state.pa.length + " PA.");
+  }catch(e){ toast("Could not restore backup: " + e.message); }
   $("importInput").value = "";
 });
 $("btnWipe").addEventListener("click", ()=>{
-  if(!confirm("Hapus SEMUA data PA dan riwayat plan di browser ini? Tindakan ini tidak bisa dibatalkan.")) return;
+  if(!confirm("Delete ALL PA data and plan history in this browser? This cannot be undone.")) return;
   state = {pa:[], history:[], officer:state.officer};
-  batch.clear(); save(); page = 1; render(); toast("Semua data dihapus.");
+  batch.clear(); save(); page = 1; render(); toast("All data deleted.");
 });
 $("btnResetMarks").addEventListener("click", ()=>{
-  if(!confirm("Reset tanda sudah di-plan pada semua PA? Riwayat plan tetap tersimpan.")) return;
+  if(!confirm("Reset the planned mark on every PA? Plan history stays saved.")) return;
   state.pa.forEach(p=>{ delete p.plannedAt; delete p.plannedTo; });
-  save(); render(); toast("Tanda sudah di-plan direset.");
+  save(); render(); toast("Planned marks reset.");
 });
 $("btnClearHist").addEventListener("click", ()=>{
-  if(!confirm("Hapus semua riwayat plan?")) return;
-  state.history = []; save(); render(); toast("Riwayat plan dihapus.");
+  if(!confirm("Delete all plan history?")) return;
+  state.history = []; save(); render(); toast("Plan history deleted.");
 });
 
 $("tabData").addEventListener("click", ()=>{
